@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -13,10 +13,13 @@ export default function Layout({ children }) {
   const [navOpen, setNavOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const lenisRef = useRef(null);
   const headerRef = useRef(null);
   const mainRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Initialize Lenis smooth scrolling + sync with GSAP ScrollTrigger
   useEffect(() => {
@@ -201,7 +204,38 @@ export default function Layout({ children }) {
     } else {
       window.scrollTo(0, 0);
     }
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, location.search, location.key]);
+
+  // Smooth scroll for same-page #hash anchors & universal mailto handler
+  useEffect(() => {
+    const onDocClick = (e) => {
+      const anchor = e.target.closest('a');
+      if (!anchor) return;
+
+      const href = anchor.getAttribute('href') || '';
+      if (href.toLowerCase().startsWith('mailto:hr@v5tech.ai') && !anchor.hasAttribute('data-direct-mailto')) {
+        e.preventDefault();
+        setCopiedEmail(false);
+        setEmailModalOpen(true);
+        return;
+      }
+
+      if (href.startsWith('#') && href.length > 1) {
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(target, { offset: -80 });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      }
+    };
+
+    document.addEventListener('click', onDocClick);
+    return () => document.removeEventListener('click', onDocClick);
+  }, []);
 
   // Header scroll shadow
   useEffect(() => {
@@ -228,6 +262,7 @@ export default function Layout({ children }) {
       if (e.key === 'Escape') {
         setOpenDropdown(null);
         setNavOpen(false);
+        setEmailModalOpen(false);
       }
     };
     const onClickOutside = (e) => {
@@ -395,6 +430,74 @@ export default function Layout({ children }) {
           </div>
         </div>
       </footer>
+
+      {emailModalOpen && (
+        <div
+          className="email-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="email-modal-title"
+          onClick={() => setEmailModalOpen(false)}
+        >
+          <div className="email-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="email-modal-close"
+              aria-label="Close email options"
+              onClick={() => setEmailModalOpen(false)}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+            <h3 className="email-modal-title" id="email-modal-title">Contact hr@v5tech.ai</h3>
+            <p className="email-modal-sub">
+              Choose how you&rsquo;d like to email our team—works on any device or browser.
+            </p>
+            <div className="email-modal-actions">
+              <a
+                className="btn btn-primary"
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=hr@v5tech.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setEmailModalOpen(false)}
+              >
+                Open in Gmail
+              </a>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText('hr@v5tech.ai');
+                    setCopiedEmail(true);
+                  }
+                }}
+              >
+                {copiedEmail ? 'Copied hr@v5tech.ai!' : 'Copy hr@v5tech.ai'}
+              </button>
+              <a
+                className="btn btn-outline"
+                href="mailto:hr@v5tech.ai"
+                data-direct-mailto="true"
+                onClick={() => setEmailModalOpen(false)}
+              >
+                Open Default Mail App
+              </a>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setEmailModalOpen(false);
+                  navigate('/#contact');
+                }}
+              >
+                Use Website Enquiry Form
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

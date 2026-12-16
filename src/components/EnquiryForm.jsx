@@ -22,7 +22,7 @@ export default function EnquiryForm() {
     if (preService) {
       setFormData((prev) => ({ ...prev, service: preService }));
     }
-  }, [location.search]);
+  }, [location.search, location.key]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
