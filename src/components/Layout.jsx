@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export const LINKEDIN_URL =
   'https://www.linkedin.com/company/v5-tech-innovations/?viewAsMember=true';
@@ -11,9 +15,10 @@ export default function Layout({ children }) {
   const [scrolled, setScrolled] = useState(false);
   const lenisRef = useRef(null);
   const headerRef = useRef(null);
+  const mainRef = useRef(null);
   const location = useLocation();
 
-  // Initialize Lenis smooth scrolling
+  // Initialize Lenis smooth scrolling + sync with GSAP ScrollTrigger
   useEffect(() => {
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,19 +32,149 @@ export default function Layout({ children }) {
     });
     lenisRef.current = lenis;
 
-    let rafId;
-    const raf = (time) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time) => {
+      lenis.raf(time * 1000);
     };
-    rafId = window.requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
+
+  // GSAP micro-animations & scroll-triggered staggers per route
+  useEffect(() => {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !mainRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Hero entrance stagger
+      const heroItems = gsap.utils.toArray('.hero-copy > *, .page-hero-inner > *');
+      if (heroItems.length) {
+        gsap.from(heroItems, {
+          y: 22,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform'
+        });
+      }
+
+      const heroPanel = document.querySelector('.hero-panel .panel-card');
+      if (heroPanel) {
+        gsap.from(heroPanel, {
+          y: 26,
+          opacity: 0,
+          scale: 0.98,
+          duration: 0.8,
+          delay: 0.2,
+          ease: 'power3.out',
+          clearProps: 'transform'
+        });
+      }
+
+      // Subtle scroll parallax on hero orbs
+      gsap.utils.toArray('.hero-orb-a').forEach((orb) => {
+        gsap.to(orb, {
+          y: 60,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero, .page-hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8
+          }
+        });
+      });
+
+      gsap.utils.toArray('.hero-orb-b').forEach((orb) => {
+        gsap.to(orb, {
+          y: -45,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero, .page-hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8
+          }
+        });
+      });
+
+      // Staggered card groups on scroll
+      const staggerGroups = [
+        '.ai-spotlight-grid .ai-spotlight-card',
+        '.services-grid .service-card',
+        '.industries-grid .industry-card',
+        '.detail-grid-2 .detail-card',
+        '.detail-grid-3 .detail-card',
+        '.industry-tags .industry-tag-card',
+        '.office-grid .office-card',
+        '.why-list .why-item'
+      ];
+
+      staggerGroups.forEach((selector) => {
+        const items = gsap.utils.toArray(selector);
+        if (!items.length) return;
+        const parent = items[0].parentElement;
+        gsap.from(items, {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.09,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: parent,
+            start: 'top 86%',
+            once: true
+          }
+        });
+      });
+
+      // Single-block reveals on scroll
+      const revealBlocks = [
+        '.section-heading',
+        '.clients-header',
+        '.staffing-spotlight',
+        '.about-media',
+        '.about-copy',
+        '.solution-table-wrap',
+        '.cta-banner-inner',
+        '.contact-intro',
+        '.contact-form-wrap'
+      ];
+
+      revealBlocks.forEach((selector) => {
+        gsap.utils.toArray(selector).forEach((el) => {
+          gsap.from(el, {
+            y: 22,
+            opacity: 0,
+            duration: 0.7,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true
+            }
+          });
+        });
+      });
+    }, mainRef);
+
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 100);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      ctx.revert();
+    };
+  }, [location.pathname]);
 
   // Scroll to hash or top on route change
   useEffect(() => {
@@ -196,7 +331,7 @@ export default function Layout({ children }) {
         </div>
       </header>
 
-      <main>{children}</main>
+      <main ref={mainRef}>{children}</main>
 
       <footer className="site-footer">
         <div className="container footer-inner">
