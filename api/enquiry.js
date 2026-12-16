@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 
 /**
  * Vercel Serverless Function: POST /api/enquiry
- * Sends enquiry emails directly to Hr@v5tech.ai using Nodemailer (SMTP)
+ * Sends enquiry emails directly to hr@v5tech.ai using Nodemailer (SMTP)
  * and optionally forwards to a CRM/Slack webhook (ENQUIRY_WEBHOOK_URL).
  */
 export default async function handler(req, res) {
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const toEmail = process.env.ENQUIRY_TO_EMAIL || 'Hr@v5tech.ai';
+    const toEmail = process.env.ENQUIRY_TO_EMAIL || 'hr@v5tech.ai';
     const subject = `New Enquiry - ${service} - ${fullName}`;
     const textBody = [
       'New enquiry from the V5 Tech Innovations website',
