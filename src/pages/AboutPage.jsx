@@ -107,7 +107,7 @@ export default function AboutPage() {
               <div className="office-meta">
                 <span><strong>Address:</strong> Suite 101, 42618 Trade W Dr, Sterling, VA 20166</span>
                 <span><strong>Phone:</strong> <a href="tel:+17038140753">+1-703-814-0753</a></span>
-                <span><strong>Email:</strong> <a href="mailto:info@v5tech.ai">info@v5tech.ai</a></span>
+                <span><strong>Email:</strong> <a href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a></span>
               </div>
             </article>
 
@@ -118,7 +118,7 @@ export default function AboutPage() {
               <div className="office-meta">
                 <span><strong>Address:</strong> Manjeera Corporate Trinity, Near JNTU, Hyderabad 500072</span>
                 <span><strong>Phone:</strong> <a href="tel:+919441526100">+91 94415 26100</a></span>
-                <span><strong>Email:</strong> <a href="mailto:info@v5tech.ai">info@v5tech.ai</a></span>
+                <span><strong>Email:</strong> <a href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a></span>
               </div>
             </article>
           </div>
@@ -133,7 +133,7 @@ export default function AboutPage() {
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to="/#contact">Get in Touch</Link>
-            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email info@v5tech.ai</a>
+            <a className="btn btn-outline-light" href="mailto:Hr@v5tech.ai">Email Hr@v5tech.ai</a>
           </div>
         </div>
       </section>

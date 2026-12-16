@@ -269,7 +269,7 @@ export default function AiServicesPage() {
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to="/?service=AI+Services#contact">Request an AI Consultation</Link>
-            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email Our AI Experts</a>
+            <a className="btn btn-outline-light" href="mailto:Hr@v5tech.ai">Email Our AI Experts</a>
           </div>
         </div>
       </section>

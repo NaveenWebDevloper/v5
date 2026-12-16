@@ -343,7 +343,7 @@ export default function Layout({ children }) {
               A leading AI, cybersecurity, staffing, and IT consulting firm delivering customized solutions that drive success.
             </p>
             <div className="footer-social">
-              <a className="social-link" href="mailto:info@v5tech.ai" aria-label="Email">
+              <a className="social-link" href="mailto:Hr@v5tech.ai" aria-label="Email">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m22 6-10 7L2 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/><rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeWidth="1.6"/></svg>
               </a>
               <a className="social-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
@@ -379,7 +379,7 @@ export default function Layout({ children }) {
             <h4 className="footer-heading">Contact</h4>
             <ul className="footer-links footer-contact-list">
               <li><a href="tel:+17038140753">+1-703-814-0753</a></li>
-              <li><a href="mailto:info@v5tech.ai">info@v5tech.ai</a></li>
+              <li><a href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a></li>
               <li><span className="footer-muted">Sterling, Virginia, USA</span></li>
             </ul>
           </div>

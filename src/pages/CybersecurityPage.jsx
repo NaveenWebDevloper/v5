@@ -294,7 +294,7 @@ export default function CybersecurityPage() {
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to="/?service=Cybersecurity+Services#contact">Request a Security Assessment</Link>
-            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email Our Security Team</a>
+            <a className="btn btn-outline-light" href="mailto:Hr@v5tech.ai">Email Our Security Team</a>
           </div>
         </div>
       </section>

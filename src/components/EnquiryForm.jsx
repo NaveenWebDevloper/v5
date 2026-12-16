@@ -86,7 +86,7 @@ export default function EnquiryForm() {
       setErrors({});
     } catch {
       setErrors({
-        message: 'Network error while sending your enquiry. Please try again or email info@v5tech.ai.'
+        message: 'Network error while sending your enquiry. Please try again or email Hr@v5tech.ai.'
       });
     } finally {
       setSubmitting(false);
@@ -227,7 +227,7 @@ export default function EnquiryForm() {
           </svg>
         </button>
         <p className="form-actions-hint">
-          Or email us directly at <a className="inline-wa-link" href="mailto:info@v5tech.ai">info@v5tech.ai</a>.
+          Or email us directly at <a className="inline-wa-link" href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a>.
         </p>
       </div>
 

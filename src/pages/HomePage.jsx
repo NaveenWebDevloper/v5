@@ -399,8 +399,8 @@ export default function HomePage() {
           </div>
           <div className="cta-banner-actions">
             <a className="btn btn-primary btn-primary-light" href="#contact">Get in Touch</a>
-            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">
-              Email info@v5tech.ai
+            <a className="btn btn-outline-light" href="mailto:Hr@v5tech.ai">
+              Email Hr@v5tech.ai
             </a>
           </div>
         </div>
@@ -432,7 +432,7 @@ export default function HomePage() {
                 </span>
                 <div>
                   <span className="contact-detail-label">Email us</span>
-                  <a className="contact-detail-value" href="mailto:info@v5tech.ai">info@v5tech.ai</a>
+                  <a className="contact-detail-value" href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a>
                 </div>
               </div>
               <div className="contact-detail">

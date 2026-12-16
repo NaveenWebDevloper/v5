@@ -191,7 +191,7 @@ export default function PrivacyPolicyPage() {
             <section className="legal-block" id="exercising">
               <h2>10. Exercising Your Privacy Rights</h2>
               <p>Individuals may submit privacy-related requests by contacting:</p>
-              <p><strong>Email:</strong> <a href="mailto:info@v5tech.ai">info@v5tech.ai</a></p>
+              <p><strong>Email:</strong> <a href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a></p>
               <p>Please include &ldquo;Privacy Rights Request&rdquo; in the subject line and provide sufficient information to identify the nature of your request.</p>
               <p>We may request reasonable information to verify your identity before processing your request.</p>
               <p>Where the VCDPA applies, we will generally respond within 45 days. An additional period of up to 45 days may be permitted when reasonably necessary, with appropriate notice.</p>
@@ -256,7 +256,7 @@ export default function PrivacyPolicyPage() {
               <p>
                 <strong>V5 Tech Innovations</strong><br />
                 Virginia, United States<br />
-                <strong>Email:</strong> <a href="mailto:info@v5tech.ai">info@v5tech.ai</a><br />
+                <strong>Email:</strong> <a href="mailto:Hr@v5tech.ai">Hr@v5tech.ai</a><br />
                 <strong>Website:</strong> <a href="https://www.v5tech.ai" target="_blank" rel="noopener noreferrer">www.v5tech.ai</a>
               </p>
               <p>&copy; 2026 V5 Tech Innovations. All Rights Reserved.</p>

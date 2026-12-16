@@ -109,7 +109,7 @@ export default function ServicePageTemplate({
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to={`/?service=${encodeURIComponent(primaryCtaService)}#contact`}>Get in Touch</Link>
-            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email info@v5tech.ai</a>
+            <a className="btn btn-outline-light" href="mailto:Hr@v5tech.ai">Email Hr@v5tech.ai</a>
           </div>
         </div>
       </section>
