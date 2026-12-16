@@ -332,6 +332,23 @@
       return { valid: valid, firstInvalid: firstInvalid };
     }
 
+    // Pre-select service from URL query param (?service=...)
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var preService = params.get('service');
+      var serviceSelect = getField('service');
+      if (preService && serviceSelect) {
+        for (var i = 0; i < serviceSelect.options.length; i++) {
+          if (serviceSelect.options[i].value.toLowerCase() === preService.toLowerCase()) {
+            serviceSelect.selectedIndex = i;
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      // Ignore query param parsing issues in older browsers
+    }
+
     // Clear field error on input/change
     ['fullName', 'email', 'service', 'message'].forEach(function (id) {
       var field = getField(id);
@@ -354,48 +371,49 @@
         return;
       }
 
-      var fullName = getField('fullName').value.trim();
-      var company = (getField('company').value || '').trim();
-      var email = getField('email').value.trim();
-      var phone = (getField('phone').value || '').trim();
-      var service = getField('service').value.trim();
-      var contactMethod = (getField('contactMethod').value || '').trim();
-      var message = getField('message').value.trim();
+      var submitBtn = form.querySelector('.btn-submit');
+      var submitText = form.querySelector('.btn-submit-text');
+      var originalBtnText = submitText ? submitText.textContent : 'Send Enquiry';
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitText) submitText.textContent = 'Sending...';
 
-      var subject = 'New Enquiry - ' + service + ' - ' + fullName;
-      var bodyLines = [
-        'New enquiry from the V5 Tech Innovations website',
-        '--------------------------------------------------',
-        '',
-        'Full name: ' + fullName,
-        'Company: ' + (company || 'Not provided'),
-        'Email: ' + email,
-        'Phone: ' + (phone || 'Not provided'),
-        'Service interested in: ' + service,
-        'Preferred contact method: ' + (contactMethod || 'Not specified'),
-        '',
-        'Message:',
-        message,
-        '',
-        '--------------------------------------------------',
-        'Sent via the website enquiry form'
-      ];
+      var payload = {
+        fullName: getField('fullName').value.trim(),
+        company: (getField('company').value || '').trim(),
+        email: getField('email').value.trim(),
+        phone: (getField('phone').value || '').trim(),
+        service: getField('service').value.trim(),
+        contactMethod: (getField('contactMethod').value || '').trim(),
+        message: getField('message').value.trim()
+      };
 
-      var mailto = 'mailto:' + encodeURIComponent(CONFIG.enquiryEmail)
-        + '?subject=' + encodeURIComponent(subject)
-        + '&body=' + encodeURIComponent(bodyLines.join('\n'));
-
-      // Show confirmation and open the user's email client
-      showSuccess();
-
-      // Use a small delay so the success message renders before the mail client opens
-      window.setTimeout(function () {
-        window.location.href = mailto;
-      }, 150);
-
-      // Reset the form but keep the success message visible
-      form.reset();
-      clearAllErrors();
+      fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (resp) {
+          return resp.json().then(function (data) {
+            return { ok: resp.ok, data: data };
+          });
+        })
+        .then(function (resObj) {
+          if (!resObj.ok || !resObj.data || !resObj.data.ok) {
+            var errMsg = (resObj.data && resObj.data.error) || 'Unable to send your enquiry right now.';
+            showError('message', errMsg);
+            return;
+          }
+          showSuccess();
+          form.reset();
+          clearAllErrors();
+        })
+        .catch(function () {
+          showError('message', 'Network error while sending your enquiry. Please try again or email info@v5tech.ai.');
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitText) submitText.textContent = originalBtnText;
+        });
     });
   }
 
