@@ -71,16 +71,21 @@ export default function EnquiryForm() {
         },
         body: JSON.stringify({
           access_key: '6cb43d82-538c-49e4-8740-40c6e2934598',
-          subject: `New Enquiry - ${formData.service} - ${formData.fullName}`,
+          subject: `[V5 Enquiry] ${formData.service} — ${formData.fullName}`,
           from_name: 'V5 Tech Innovations Website',
           replyto: formData.email,
-          name: formData.fullName,
-          email: formData.email,
-          company: formData.company || 'Not provided',
-          phone: formData.phone || 'Not provided',
-          service: formData.service,
-          preferred_contact_method: formData.contactMethod,
-          message: formData.message
+          'Submission Type': 'Client Service Enquiry',
+          'Submitted At': new Date().toLocaleString('en-US', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          }),
+          'Client Name': formData.fullName,
+          'Business Email': formData.email,
+          'Company Name': formData.company || 'Not provided',
+          'Contact Number': formData.phone || 'Not provided',
+          'Service Required': formData.service,
+          'Preferred Contact Method': formData.contactMethod,
+          'Project / Enquiry Details': formData.message
         })
       });
       const data = await resp.json();

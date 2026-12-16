@@ -83,16 +83,21 @@ export default function CareersPage() {
         },
         body: JSON.stringify({
           access_key: '6cb43d82-538c-49e4-8740-40c6e2934598',
-          subject: `Job Application - ${formData.role} - ${formData.fullName}`,
+          subject: `[V5 Careers] ${formData.role} — ${formData.fullName}`,
           from_name: 'V5 Tech Innovations Careers',
           replyto: formData.email,
-          name: formData.fullName,
-          email: formData.email,
-          phone: formData.phone || 'Not provided',
-          role: formData.role,
-          preferred_location: formData.preferredLocation,
-          resume_or_linkedin_url: formData.resumeUrl || 'Not provided',
-          message: formData.coverNote
+          'Submission Type': 'Job Application',
+          'Submitted At': new Date().toLocaleString('en-US', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          }),
+          'Applicant Name': formData.fullName,
+          'Email Address': formData.email,
+          'Contact Number': formData.phone || 'Not provided',
+          'Position Applied For': formData.role,
+          'Office Location': formData.preferredLocation,
+          'Resume / LinkedIn Profile': formData.resumeUrl || 'Not provided',
+          'Experience Summary': formData.coverNote
         })
       });
       const data = await resp.json();
