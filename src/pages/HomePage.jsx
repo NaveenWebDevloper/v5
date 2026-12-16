@@ -3,6 +3,15 @@ import { Link } from 'react-router-dom';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { LINKEDIN_URL } from '../components/Layout.jsx';
 
+const CLIENTS = [
+  'Seneca Resources',
+  'Leidos',
+  'Eliassen Group',
+  'Marathon TS',
+  'Deloitte',
+  'Infosys'
+];
+
 export default function HomePage() {
   return (
     <>
@@ -99,6 +108,28 @@ export default function HomePage() {
           <span className="scroll-hint-mouse" aria-hidden="true"><span className="scroll-hint-wheel"></span></span>
           <span>Scroll</span>
         </a>
+      </section>
+
+      {/* Our Client Portfolio */}
+      <section className="section-clients" aria-label="Our Client Portfolio">
+        <div className="container clients-header">
+          <p className="eyebrow eyebrow-center">
+            <span className="eyebrow-line" aria-hidden="true"></span>
+            Our Client Portfolio
+            <span className="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 className="clients-title">Trusted by industry-leading organizations</h2>
+        </div>
+        <div className="logo-marquee">
+          <div className="logo-marquee-track">
+            {[...CLIENTS, ...CLIENTS].map((client, idx) => (
+              <div className="client-logo-card" key={`${client}-${idx}`} aria-hidden={idx >= CLIENTS.length}>
+                <span className="client-logo-dot" aria-hidden="true"></span>
+                <span className="client-logo-name">{client}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Services */}
