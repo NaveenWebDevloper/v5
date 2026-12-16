@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { WHATSAPP_URL } from '../components/Layout.jsx';
 
 const AI_OFFERINGS = [
   {
@@ -270,10 +269,11 @@ export default function AiServicesPage() {
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to="/?service=AI+Services#contact">Request an AI Consultation</Link>
-            <a className="btn btn-outline-light" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Talk to Our AI Experts</a>
+            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email Our AI Experts</a>
           </div>
         </div>
       </section>
     </>
   );
 }
+

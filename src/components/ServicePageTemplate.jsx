@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { WHATSAPP_URL } from './Layout.jsx';
 
 export default function ServicePageTemplate({
   breadcrumb,
@@ -110,10 +109,11 @@ export default function ServicePageTemplate({
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to={`/?service=${encodeURIComponent(primaryCtaService)}#contact`}>Get in Touch</Link>
-            <a className="btn btn-outline-light" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email info@v5tech.ai</a>
           </div>
         </div>
       </section>
     </>
   );
 }
+

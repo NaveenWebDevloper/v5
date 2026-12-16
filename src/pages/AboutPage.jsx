@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { LINKEDIN_URL, WHATSAPP_URL } from '../components/Layout.jsx';
+import { LINKEDIN_URL } from '../components/Layout.jsx';
 
 export default function AboutPage() {
   return (
@@ -133,10 +133,11 @@ export default function AboutPage() {
           </div>
           <div className="cta-banner-actions">
             <Link className="btn btn-primary btn-primary-light" to="/#contact">Get in Touch</Link>
-            <a className="btn btn-outline-light" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            <a className="btn btn-outline-light" href="mailto:info@v5tech.ai">Email info@v5tech.ai</a>
           </div>
         </div>
       </section>
     </>
   );
 }
+

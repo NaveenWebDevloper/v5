@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { WHATSAPP_URL } from './Layout.jsx';
 
 export default function EnquiryForm() {
   const location = useLocation();
@@ -194,7 +193,6 @@ export default function EnquiryForm() {
             >
               <option value="Email">Email</option>
               <option value="Phone">Phone call</option>
-              <option value="WhatsApp">WhatsApp</option>
             </select>
           </div>
         </div>
@@ -229,7 +227,7 @@ export default function EnquiryForm() {
           </svg>
         </button>
         <p className="form-actions-hint">
-          Or reach us directly on <a className="inline-wa-link" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp</a>.
+          Or email us directly at <a className="inline-wa-link" href="mailto:info@v5tech.ai">info@v5tech.ai</a>.
         </p>
       </div>
 
@@ -250,3 +248,4 @@ export default function EnquiryForm() {
     </form>
   );
 }
+
