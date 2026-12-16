@@ -4,12 +4,12 @@ import EnquiryForm from '../components/EnquiryForm.jsx';
 import { LINKEDIN_URL } from '../components/Layout.jsx';
 
 const CLIENTS = [
-  'Seneca Resources',
-  'Leidos',
-  'Eliassen Group',
-  'Marathon TS',
-  'Deloitte',
-  'Infosys'
+  { name: 'Seneca Resources', src: '/clients/seneca-resources.svg' },
+  { name: 'Leidos', src: '/clients/leidos.png' },
+  { name: 'Eliassen Group', src: '/clients/eliassen-group.svg' },
+  { name: 'Marathon TS', src: '/clients/marathon.png' },
+  { name: 'Deloitte', src: '/clients/deloitte.png' },
+  { name: 'Infosys', src: '/clients/infosys.svg' }
 ];
 
 export default function HomePage() {
@@ -123,9 +123,13 @@ export default function HomePage() {
         <div className="logo-marquee">
           <div className="logo-marquee-track">
             {[...CLIENTS, ...CLIENTS, ...CLIENTS].map((client, idx) => (
-              <div className="client-logo-card" key={`${client}-${idx}`} aria-hidden={idx >= CLIENTS.length}>
-                <span className="client-logo-dot" aria-hidden="true"></span>
-                <span className="client-logo-name">{client}</span>
+              <div className="client-logo-card" key={`${client.name}-${idx}`} aria-hidden={idx >= CLIENTS.length}>
+                <img
+                  className="client-logo-img"
+                  src={client.src}
+                  alt={client.name}
+                  loading="lazy"
+                />
               </div>
             ))}
           </div>
