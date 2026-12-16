@@ -4,11 +4,12 @@ import EnquiryForm from '../components/EnquiryForm.jsx';
 import { LINKEDIN_URL } from '../components/Layout.jsx';
 
 const CLIENTS = [
-  { name: 'Randstad', src: '/clients/randstad.png' },
-  { name: 'HP', src: '/clients/hp.png' },
-  { name: 'Deloitte', src: '/clients/deloitte.png' },
-  { name: 'Akkodis', src: '/clients/akkodis.png' },
-  { name: 'TEKsystems', src: '/clients/teksystems.png' }
+  'Seneca Resources',
+  'Leidos',
+  'Eliassen Group',
+  'Marathon TS',
+  'Deloitte',
+  'Infosys'
 ];
 
 export default function HomePage() {
@@ -122,15 +123,9 @@ export default function HomePage() {
         <div className="logo-marquee">
           <div className="logo-marquee-track">
             {[...CLIENTS, ...CLIENTS, ...CLIENTS].map((client, idx) => (
-              <div className="client-logo-card" key={`${client.name}-${idx}`} aria-hidden={idx >= CLIENTS.length}>
-                <img
-                  className="client-logo-img"
-                  src={client.src}
-                  alt={client.name}
-                  width="200"
-                  height="73"
-                  loading="lazy"
-                />
+              <div className="client-logo-card" key={`${client}-${idx}`} aria-hidden={idx >= CLIENTS.length}>
+                <span className="client-logo-dot" aria-hidden="true"></span>
+                <span className="client-logo-name">{client}</span>
               </div>
             ))}
           </div>
