@@ -63,14 +63,29 @@ export default function EnquiryForm() {
 
     setSubmitting(true);
     try {
-      const resp = await fetch('/api/enquiry', {
+      const resp = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: '6cb43d82-538c-49e4-8740-40c6e2934598',
+          subject: `New Enquiry - ${formData.service} - ${formData.fullName}`,
+          from_name: 'V5 Tech Innovations Website',
+          replyto: formData.email,
+          name: formData.fullName,
+          email: formData.email,
+          company: formData.company || 'Not provided',
+          phone: formData.phone || 'Not provided',
+          service: formData.service,
+          preferred_contact_method: formData.contactMethod,
+          message: formData.message
+        })
       });
       const data = await resp.json();
-      if (!resp.ok || !data.ok) {
-        setErrors({ message: data.error || 'Unable to send your enquiry right now.' });
+      if (!resp.ok || !data.success) {
+        setErrors({ message: data.message || 'Unable to send your enquiry right now.' });
         return;
       }
       setSubmitted(true);
