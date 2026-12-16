@@ -116,6 +116,7 @@ export default function Layout({ children }) {
         '.detail-grid-3 .detail-card',
         '.industry-tags .industry-tag-card',
         '.office-grid .office-card',
+        '.job-grid .job-card',
         '.why-list .why-item'
       ];
 
@@ -304,6 +305,7 @@ export default function Layout({ children }) {
             </div>
 
             <Link className="nav-link" to="/about">About Us</Link>
+            <Link className="nav-link" to="/careers">Careers</Link>
             <Link className="nav-link" to="/#why-us">Why V5</Link>
             <Link className="nav-link" to="/#contact">Contact Us</Link>
 
@@ -359,7 +361,7 @@ export default function Layout({ children }) {
               <li><Link to="/about">About Us</Link></li>
               <li><Link to="/#why-us">Why V5</Link></li>
               <li><Link to="/#contact">Contact Us</Link></li>
-              <li><a href="https://www.v5tech.ai/careers/" target="_blank" rel="noopener noreferrer">Careers</a></li>
+              <li><Link to="/careers">Careers</Link></li>
             </ul>
           </div>
 

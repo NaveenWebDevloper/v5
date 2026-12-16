@@ -13,6 +13,7 @@ import {
 } from './pages/ServicePages.jsx';
 import TermsOfUsePage from './pages/TermsOfUsePage.jsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
+import CareersPage from './pages/CareersPage.jsx';
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/rpo" element={<RpoPage />} />
         <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/careers" element={<CareersPage />} />
         <Route path="/terms-of-use" element={<TermsOfUsePage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="*" element={<HomePage />} />

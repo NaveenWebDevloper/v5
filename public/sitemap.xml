@@ -33,6 +33,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.v5tech.ai/careers</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.v5tech.ai/terms-of-use</loc>
     <priority>0.4</priority>
   </url>
