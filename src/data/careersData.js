@@ -31,7 +31,7 @@ export const OPEN_ROLES = [
     id: 'cybersecurity-consultant',
     title: 'Cybersecurity Consultant (VAPT & GRC)',
     department: 'Cybersecurity',
-    location: 'Remote',
+    location: 'Sterling, VA',
     type: 'Full-Time / Contract',
     summary:
       'Lead vulnerability assessments, penetration testing, cloud security reviews, and SOC 2 / ISO 27001 readiness engagements.',
@@ -78,3 +78,4 @@ export const OPEN_ROLES = [
     skills: ['Enterprise Sales', 'IT Staffing', 'Client Relations', 'Account Growth']
   }
 ];
+

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
 
-const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India', 'Remote'];
+const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India'];
 const DEPARTMENTS = ['All', 'AI & Data', 'Cybersecurity', 'Engineering & Cloud', 'Staffing & RPO'];
 
 export default function CareersPage() {
@@ -142,7 +142,7 @@ export default function CareersPage() {
             Build your career in <span className="text-accent">AI, security &amp; tech</span>
           </h1>
           <p className="page-hero-lead">
-            Join a growing team across Sterling, Virginia, Hyderabad, India, and remote locations—delivering AI, cybersecurity, cloud, and talent solutions for leading global enterprises.
+            Join a growing team across Sterling, Virginia and Hyderabad, India—delivering AI, cybersecurity, cloud, and talent solutions for leading global enterprises.
           </p>
           <div className="page-hero-actions">
             <a className="btn btn-primary" href="#open-roles">
@@ -298,7 +298,7 @@ export default function CareersPage() {
                 </span>
                 <div>
                   <span className="contact-detail-label">Office Locations</span>
-                  <span className="contact-detail-value">Sterling, VA (USA) &middot; Hyderabad (India) &middot; Remote</span>
+                  <span className="contact-detail-value">Sterling, VA (USA) &middot; Hyderabad (India)</span>
                 </div>
               </div>
             </div>
@@ -362,7 +362,6 @@ export default function CareersPage() {
                     >
                       <option value="Sterling, VA">Sterling, VA (USA)</option>
                       <option value="Hyderabad, India">Hyderabad, India</option>
-                      <option value="Remote">Remote</option>
                     </select>
                   </div>
                 </div>
@@ -453,3 +452,4 @@ export default function CareersPage() {
     </>
   );
 }
+
