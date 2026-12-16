@@ -2340,7 +2340,7 @@ a.contact-detail-value:hover {
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(-33.3333%);
   }
 }
 
@@ -2348,14 +2348,12 @@ a.contact-detail-value:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   min-width: 210px;
-  height: 76px;
-  padding: 0 28px;
-  background: var(--warm);
+  height: 84px;
+  padding: 12px 28px;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  color: var(--ink);
   transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
   flex-shrink: 0;
 }
@@ -2366,19 +2364,11 @@ a.contact-detail-value:hover {
   transform: translateY(-2px);
 }
 
-.client-logo-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--primary);
-  flex-shrink: 0;
-}
-
-.client-logo-name {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+.client-logo-img {
+  max-height: 48px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 /* ==================
