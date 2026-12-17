@@ -1,14 +1,34 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
 
 const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India'];
 const DEPARTMENTS = ['All', 'AI & Data', 'Cybersecurity', 'Engineering & Cloud', 'Staffing & RPO'];
 
+function roleMatchesKey(role, key) {
+  const needle = String(key || '').trim().toLowerCase();
+  if (!needle) return false;
+  return (
+    String(role.slug || '').trim().toLowerCase() === needle ||
+    String(role.id || '').trim().toLowerCase() === needle ||
+    String(role.title || '').trim().toLowerCase() === needle
+  );
+}
+
 export default function CareersPage() {
+  const location = useLocation();
+  const params = useParams();
   const [roles, setRoles] = useState(OPEN_ROLES);
+  const [rolesLoaded, setRolesLoaded] = useState(false);
   const [locationFilter, setLocationFilter] = useState('All');
   const [deptFilter, setDeptFilter] = useState('All');
+  const [applyNotice, setApplyNotice] = useState('');
+  const handledApplyRef = useRef('');
+
+  const requestedJobKey = useMemo(() => {
+    const search = new URLSearchParams(location.search);
+    return String(search.get('apply') || params.jobKey || '').trim();
+  }, [location.search, params.jobKey]);
 
   useEffect(() => {
     fetch('/api/jobs')
@@ -21,7 +41,8 @@ export default function CareersPage() {
           setRoles(data.jobs);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setRolesLoaded(true));
   }, []);
 
   const [formData, setFormData] = useState({
@@ -44,14 +65,50 @@ export default function CareersPage() {
     });
   }, [roles, locationFilter, deptFilter]);
 
-  const handleApplyClick = (roleTitle) => {
-    setFormData((prev) => ({ ...prev, role: roleTitle }));
-    setSubmitted(false);
+  const scrollToApply = (behavior = 'smooth') => {
     const applySection = document.getElementById('apply');
     if (applySection) {
-      applySection.scrollIntoView({ behavior: 'smooth' });
+      applySection.scrollIntoView({ behavior, block: 'start' });
     }
   };
+
+  const handleApplyClick = (roleTitle) => {
+    setFormData((prev) => ({ ...prev, role: roleTitle }));
+    setApplyNotice('');
+    setSubmitted(false);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollToApply(prefersReduced ? 'auto' : 'smooth');
+  };
+
+  useEffect(() => {
+    if (!requestedJobKey || !rolesLoaded) return;
+    if (handledApplyRef.current === requestedJobKey.toLowerCase()) return;
+    handledApplyRef.current = requestedJobKey.toLowerCase();
+
+    const matched = roles.find((role) => roleMatchesKey(role, requestedJobKey));
+    if (matched) {
+      setFormData((prev) => ({ ...prev, role: matched.title }));
+      setApplyNotice(`Applying for ${matched.title}.`);
+    } else {
+      setApplyNotice('This job link is no longer available. You can submit a General Application below.');
+      setFormData((prev) => (prev.role ? prev : { ...prev, role: 'General Application' }));
+    }
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => scrollToApply(prefersReduced ? 'auto' : 'smooth'), 80);
+    return () => window.clearTimeout(timer);
+  }, [requestedJobKey, roles, rolesLoaded]);
+
+  useEffect(() => {
+    if (!requestedJobKey || !rolesLoaded) return;
+    const matched = roles.find((role) => roleMatchesKey(role, requestedJobKey));
+    if (matched) {
+      document.title = `Apply for ${matched.title} | V5 Tech Innovations`;
+    }
+    return () => {
+      document.title = 'V5 Tech Innovations | AI, Cybersecurity, IT Consulting & Global Staffing';
+    };
+  }, [requestedJobKey, roles, rolesLoaded]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -242,8 +299,10 @@ export default function CareersPage() {
             </div>
           ) : (
             <div className="job-grid">
-              {filteredRoles.map((role) => (
-                <article className="job-card" key={role.id}>
+              {filteredRoles.map((role) => {
+                const jobKey = role.slug || role.id;
+                return (
+                <article className="job-card" key={role.id || role.slug || role.title} id={jobKey ? `job-${jobKey}` : undefined}>
                   <div className="job-card-top">
                     <span className="job-dept-badge">{role.department}</span>
                     <span className="job-type-tag">{role.type}</span>
@@ -273,7 +332,8 @@ export default function CareersPage() {
                     </svg>
                   </button>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -312,6 +372,12 @@ export default function CareersPage() {
           </div>
 
           <div className="contact-form-wrap">
+            {applyNotice && (
+              <div className={`form-feedback ${applyNotice.startsWith('This job link') ? 'form-feedback-error' : 'form-feedback-success'} show job-apply-notice`} role="status" aria-live="polite">
+                <p className="feedback-title">{applyNotice.startsWith('This job link') ? 'Job link unavailable' : 'Role selected'}</p>
+                <p className="feedback-text">{applyNotice}</p>
+              </div>
+            )}
             <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
               <div className="form-row">
                 <div className="form-field">
@@ -390,8 +456,13 @@ export default function CareersPage() {
                     >
                       <option value="" disabled>Select a role</option>
                       {roles.map((r) => (
-                        <option key={r.id} value={r.title}>{r.title}</option>
+                        <option key={r.id || r.slug || r.title} value={r.title}>{r.title}</option>
                       ))}
+                      {formData.role &&
+                        formData.role !== 'General Application' &&
+                        !roles.some((r) => r.title === formData.role) && (
+                          <option value={formData.role}>{formData.role}</option>
+                        )}
                       <option value="General Application">General Application</option>
                     </select>
                   </div>

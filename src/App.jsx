@@ -33,6 +33,7 @@ export default function App() {
         <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/careers" element={<CareersPage />} />
+        <Route path="/careers/:jobKey" element={<CareersPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/terms-of-use" element={<TermsOfUsePage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

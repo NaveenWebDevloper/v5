@@ -68,6 +68,7 @@ export default function AdminDashboardPage() {
   const [editingJobId, setEditingJobId] = useState(null);
   const [jobForm, setJobForm] = useState({
     title: '',
+    slug: '',
     department: 'AI & Data',
     location: 'Sterling, VA',
     type: 'Full-Time',
@@ -76,6 +77,7 @@ export default function AdminDashboardPage() {
     isActive: true
   });
   const [jobMsg, setJobMsg] = useState('');
+  const [jobLinkMsg, setJobLinkMsg] = useState('');
 
   // Credentials form state
   const [credForm, setCredForm] = useState({
@@ -334,6 +336,26 @@ export default function AdminDashboardPage() {
     setJobRequests((prev) => prev.filter((r) => r.id !== id));
   };
 
+  const jobApplyLink = (job) => {
+    const key = job.slug || job.id;
+    if (!key) return '';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai';
+    return `${origin}/careers?apply=${encodeURIComponent(key)}#apply`;
+  };
+
+  const copyJobApplyLink = async (job) => {
+    const link = jobApplyLink(job);
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setJobLinkMsg(`Copied apply link for ${job.title}.`);
+    } catch {
+      window.prompt('Copy this job apply link:', link);
+      setJobLinkMsg(`Copy the link shown for ${job.title}.`);
+    }
+    window.setTimeout(() => setJobLinkMsg(''), 2500);
+  };
+
   const handleJobSubmit = async (e) => {
     e.preventDefault();
     setJobMsg('');
@@ -355,6 +377,7 @@ export default function AdminDashboardPage() {
     setEditingJobId(null);
     setJobForm({
       title: '',
+      slug: '',
       department: 'AI & Data',
       location: 'Sterling, VA',
       type: 'Full-Time',
@@ -1058,6 +1081,19 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setJobForm((p) => ({ ...p, title: e.target.value }))}
                   />
                 </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="j-slug">Apply Link Slug <span className="admin-muted">(optional)</span></label>
+                  <input
+                    className="form-input"
+                    id="j-slug"
+                    placeholder="cybersecurity-consultant"
+                    value={jobForm.slug}
+                    onChange={(e) => setJobForm((p) => ({ ...p, slug: e.target.value }))}
+                  />
+                  <p className="form-note">
+                    LinkedIn/share link: {typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai'}/careers?apply={(jobForm.slug || jobForm.title || 'job-slug').toString().trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'job-slug'}#apply
+                  </p>
+                </div>
                 <div className="form-row">
                   <div className="form-field">
                     <label className="form-label" htmlFor="j-dept">Department</label>
@@ -1154,6 +1190,7 @@ export default function AdminDashboardPage() {
 
             <div className="admin-panel-card">
               <h2 className="admin-card-heading">Published Jobs ({jobs.length})</h2>
+              {jobLinkMsg && <p className="admin-muted" style={{ marginBottom: '12px' }}><strong>{jobLinkMsg}</strong></p>}
               {jobs.length === 0 ? (
                 <p className="admin-empty">No jobs in MongoDB yet. Post your first job on the left.</p>
               ) : (
@@ -1166,10 +1203,16 @@ export default function AdminDashboardPage() {
                           <div className="admin-item-meta">
                             <span className="job-dept-badge">{job.department}</span>
                             <span className="admin-muted">{job.location} &middot; {job.type}</span>
-                            <span className="admin-muted">{job.isActive === false ? 'Closed' : 'Active'}</span>
+                            <span className={`admin-service-badge${job.isActive === false ? ' is-inactive' : ''}`}>{job.isActive === false ? 'Closed' : 'Active'}</span>
                           </div>
+                          <p className="admin-muted" style={{ marginTop: '8px', wordBreak: 'break-all' }}>
+                            Apply link: {jobApplyLink(job)}
+                          </p>
                         </div>
                         <div className="admin-item-controls">
+                          <button type="button" className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} onClick={() => copyJobApplyLink(job)}>
+                            Copy Apply Link
+                          </button>
                           <button type="button" className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} onClick={() => toggleJobActive(job)}>
                             {job.isActive === false ? 'Reopen' : 'Close'}
                           </button>
@@ -1181,6 +1224,7 @@ export default function AdminDashboardPage() {
                               setEditingJobId(job.id);
                               setJobForm({
                                 title: job.title,
+                                slug: job.slug || '',
                                 department: job.department,
                                 location: job.location,
                                 type: job.type,
@@ -1188,6 +1232,7 @@ export default function AdminDashboardPage() {
                                 skills: Array.isArray(job.skills) ? job.skills.join(', ') : '',
                                 isActive: job.isActive !== false
                               });
+                              setJobMsg('');
                             }}
                           >
                             Edit

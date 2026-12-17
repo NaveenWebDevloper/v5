@@ -4,11 +4,61 @@ import { DEFAULT_JOBS } from './_lib/defaultJobs.js';
 import { getAdminFromRequest, readJsonBody, requireAdmin } from './_lib/auth.js';
 
 const SEED_MARKER_KEY = 'jobs_seeded_v1';
+const SLUG_BACKFILL_KEY = 'jobs_slug_backfill_v1';
+
+function slugify(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 100);
+}
+
+async function uniqueJobSlug(jobs, base, excludeId = null) {
+  const safeBase = slugify(base) || 'role';
+  let candidate = safeBase;
+  let n = 2;
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    const filter = { slug: candidate };
+    if (excludeId && ObjectId.isValid(excludeId)) filter._id = { $ne: new ObjectId(excludeId) };
+    // eslint-disable-next-line no-await-in-loop
+    const exists = await jobs.findOne(filter, { projection: { _id: 1 } });
+    if (!exists) return candidate;
+    candidate = `${safeBase}-${n++}`;
+  }
+}
+
+async function backfillMissingSlugs(db, jobs) {
+  const settings = db.collection('settings');
+  const marker = await settings.findOne({ key: SLUG_BACKFILL_KEY });
+  if (marker) return;
+
+  const missing = await jobs
+    .find({ $or: [{ slug: { $exists: false } }, { slug: '' }, { slug: null }] }, { projection: { _id: 1, title: 1 } })
+    .toArray();
+  for (const job of missing) {
+    // eslint-disable-next-line no-await-in-loop
+    const slug = await uniqueJobSlug(jobs, job.title || 'role', job._id.toString());
+    // eslint-disable-next-line no-await-in-loop
+    await jobs.updateOne({ _id: job._id }, { $set: { slug } });
+  }
+
+  await settings.updateOne(
+    { key: SLUG_BACKFILL_KEY },
+    { $set: { key: SLUG_BACKFILL_KEY, value: true, createdAt: new Date() } },
+    { upsert: true }
+  );
+}
 
 async function ensureSeeded(db, jobs) {
   const settings = db.collection('settings');
   const marker = await settings.findOne({ key: SEED_MARKER_KEY });
-  if (marker) return;
+  if (marker) {
+    await backfillMissingSlugs(db, jobs);
+    return;
+  }
 
   const count = await jobs.countDocuments();
   if (count === 0) {
@@ -30,6 +80,8 @@ async function ensureSeeded(db, jobs) {
     { $set: { key: SEED_MARKER_KEY, value: true, createdAt: new Date() } },
     { upsert: true }
   );
+
+  await backfillMissingSlugs(db, jobs);
 }
 
 export default async function handler(req, res) {
@@ -72,8 +124,11 @@ export default async function handler(req, res) {
         });
       }
 
+      const slug = await uniqueJobSlug(jobs, body.slug || title);
+
       const doc = {
         title,
+        slug,
         department,
         location,
         type,
@@ -96,6 +151,10 @@ export default async function handler(req, res) {
       if (!ObjectId.isValid(id)) {
         return res.status(400).json({ ok: false, error: 'Valid job ID is required.' });
       }
+      const existing = await jobs.findOne({ _id: new ObjectId(id) }, { projection: { slug: 1, title: 1 } });
+      if (!existing) {
+        return res.status(404).json({ ok: false, error: 'Job not found.' });
+      }
 
       const updates = { updatedAt: new Date() };
       if (body.title !== undefined) updates.title = String(body.title).trim();
@@ -111,6 +170,13 @@ export default async function handler(req, res) {
               .split(',')
               .map((s) => s.trim())
               .filter(Boolean);
+      }
+
+      if (body.slug !== undefined || (body.title !== undefined && !String(existing.slug || '').trim())) {
+        // If slug is explicitly provided, use it. If title changed but the job
+        // never had a slug (legacy row), generate one so old links become stable.
+        const base = body.slug !== undefined ? body.slug : (updates.title || existing.title || 'role');
+        updates.slug = await uniqueJobSlug(jobs, base, id);
       }
 
       await jobs.updateOne({ _id: new ObjectId(id) }, { $set: updates });

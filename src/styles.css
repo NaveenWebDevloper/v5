@@ -3296,3 +3296,13 @@ a.contact-detail-value:hover {
     justify-content: flex-start;
   }
 }
+
+.job-apply-notice {
+  margin-bottom: 18px;
+}
+.job-apply-notice .feedback-title {
+  margin-bottom: 4px;
+}
+.job-apply-notice .feedback-text {
+  margin: 0;
+}
