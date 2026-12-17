@@ -45,11 +45,6 @@ export default function TermsOfUsePage() {
           </aside>
 
           <article className="legal-doc">
-            <div className="legal-meta-bar">
-              <span><strong>Site:</strong> www.v5tech.ai</span>
-              <span><strong>Company:</strong> V5tech &amp; Subsidiaries</span>
-            </div>
-
             <section className="legal-block" id="acceptance">
               <h2>Acceptance</h2>
               <p>Welcome to www.v5tech.ai (the &ldquo;Site&rdquo;). This page (&ldquo;Notice&rdquo;) states the terms and conditions of the Site. Please review this Notice carefully.</p>

@@ -48,11 +48,6 @@ export default function PrivacyPolicyPage() {
           </aside>
 
           <article className="legal-doc">
-            <div className="legal-meta-bar">
-              <span><strong>Company:</strong> V5 Tech Innovations</span>
-              <span><strong>Effective Date:</strong> December 16, 2026</span>
-            </div>
-
             <section className="legal-block" id="intro">
               <h2>1. Introduction</h2>
               <p>V5 Tech Innovations (&ldquo;V5 Tech,&rdquo; &ldquo;Company,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) respects your privacy and is committed to protecting personal information.</p>
@@ -259,7 +254,7 @@ export default function PrivacyPolicyPage() {
                 <strong>Email:</strong> <a href="mailto:hr@v5tech.ai">hr@v5tech.ai</a><br />
                 <strong>Website:</strong> <a href="https://www.v5tech.ai" target="_blank" rel="noopener noreferrer">www.v5tech.ai</a>
               </p>
-              <p>&copy; 2026 V5 Tech Innovations. All Rights Reserved.</p>
+              <p>&copy; 2027 V5 Tech Innovations. All Rights Reserved.</p>
             </section>
           </article>
         </div>
