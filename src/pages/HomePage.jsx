@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import EnquiryForm from '../components/EnquiryForm.jsx';
+import ServiceIcon from '../components/ServiceIcon.jsx';
 import { LINKEDIN_URL } from '../components/Layout.jsx';
+import { useServices } from '../context/ServicesContext.jsx';
 
 const CLIENTS = [
   { name: 'Seneca Resources', src: '/clients/seneca-resources.svg' },
@@ -13,6 +15,12 @@ const CLIENTS = [
 ];
 
 export default function HomePage() {
+  const { services, loading } = useServices();
+  const activeServices = services.filter((service) => service.isActive !== false);
+  const featuredServices = activeServices.filter((service) => service.featured).slice(0, 2);
+  const featuredIds = new Set(featuredServices.map((service) => service.id || service.slug));
+  const gridServices = activeServices.filter((service) => !featuredIds.has(service.id || service.slug));
+
   return (
     <>
       {/* Hero */}
@@ -147,119 +155,55 @@ export default function HomePage() {
             <p className="section-lead">From Generative AI and autonomous agents to enterprise cybersecurity, IT consulting, and global talent delivery.</p>
           </div>
 
-          <div className="ai-spotlight-grid">
-            <article className="ai-spotlight-card">
-              <span className="ai-spotlight-badge">AI Services</span>
-              <h3>Accelerate Digital Transformation with Artificial Intelligence</h3>
-              <p>Unlock new business opportunities with Generative AI, intelligent automation, machine learning, AI agents, predictive analytics, and enterprise AI integration.</p>
-              <p>We help organizations develop and adopt AI-powered solutions that improve efficiency, enhance customer experiences, and support data-driven decision-making.</p>
-              <div className="ai-pill-list">
-                <span className="ai-pill">Generative AI</span>
-                <span className="ai-pill">Agentic AI</span>
-                <span className="ai-pill">Machine Learning</span>
-                <span className="ai-pill">AI Automation</span>
-                <span className="ai-pill">AI Consulting</span>
-                <span className="ai-pill">Enterprise AI Solutions</span>
-              </div>
-              <Link className="btn btn-primary ai-spotlight-cta" to="/ai-services">
-                Explore AI Services
-                <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            </article>
+          {featuredServices.length > 0 && (
+            <div className="ai-spotlight-grid">
+              {featuredServices.map((service) => (
+                <article
+                  className={`ai-spotlight-card${service.icon === 'shield' ? ' ai-spotlight-card-cyber' : ''}`}
+                  key={service.id || service.slug}
+                >
+                  <span className="ai-spotlight-badge">{service.name}</span>
+                  <h3>{service.cardTitle || service.name}</h3>
+                  <p>{service.shortDescription}</p>
+                  {service.heroLead && <p>{service.heroLead}</p>}
+                  <div className="ai-pill-list">
+                    {(Array.isArray(service.tags) ? service.tags : []).map((tag) => (
+                      <span className="ai-pill" key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <Link className="btn btn-primary ai-spotlight-cta" to={service.detailLink || `/services/${service.slug}`}>
+                    Explore {service.name}
+                    <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
 
-            <article className="ai-spotlight-card ai-spotlight-card-cyber">
-              <span className="ai-spotlight-badge">Cybersecurity Services</span>
-              <h3>Protect Your Digital Assets. Strengthen Your Cyber Resilience.</h3>
-              <p>Safeguard your business with cybersecurity consulting, vulnerability assessments, penetration testing, cloud security, identity management, threat monitoring, and compliance advisory.</p>
-              <p>We help enterprises identify cyber risks, strengthen security controls, and protect critical business operations.</p>
-              <div className="ai-pill-list">
-                <span className="ai-pill">Cybersecurity Consulting</span>
-                <span className="ai-pill">VAPT</span>
-                <span className="ai-pill">Cloud Security</span>
-                <span className="ai-pill">SOC &amp; SIEM</span>
-                <span className="ai-pill">IAM</span>
-                <span className="ai-pill">DevSecOps</span>
-                <span className="ai-pill">GRC</span>
-              </div>
-              <Link className="btn btn-primary ai-spotlight-cta" to="/cybersecurity">
-                Explore Cybersecurity Services
-                <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            </article>
-          </div>
-
-          <div className="services-grid">
-            <article className="service-card">
-              <div className="service-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" strokeWidth="1.6" /><path d="M8 21h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-              </div>
-              <h3 className="service-title">IT Consulting</h3>
-              <p className="service-text">Transform your business with strategic IT consulting that helps you navigate the digital landscape and optimize technology investments.</p>
-              <ul className="service-points">
-                <li>Strategy &amp; Planning</li>
-                <li>Digital Transformation</li>
-                <li>Cloud Solutions</li>
-                <li>Cybersecurity</li>
-              </ul>
-              <Link className="service-card-link" to="/it-consulting">
-                Learn more
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            </article>
-
-            <article className="service-card">
-              <div className="service-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.6" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-              </div>
-              <h3 className="service-title">Staffing Solutions</h3>
-              <p className="service-text">Find the right talent with tailored staffing services designed to secure the best people for your organization.</p>
-              <ul className="service-points">
-                <li>Permanent Staffing</li>
-                <li>Contract Staffing</li>
-                <li>Temporary Staffing</li>
-                <li>Executive Search</li>
-              </ul>
-              <Link className="service-card-link" to="/staffing">
-                Learn more
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            </article>
-
-            <article className="service-card">
-              <div className="service-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.6" /><path d="M20 8v6m-3-3h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-              </div>
-              <h3 className="service-title">RPO Services</h3>
-              <p className="service-text">Streamline your recruitment with Recruitment Process Outsourcing. We manage hiring so you can focus on your core business.</p>
-              <ul className="service-points">
-                <li>End-to-End Recruitment</li>
-                <li>Talent Mapping</li>
-                <li>Onboarding Solutions</li>
-              </ul>
-              <Link className="service-card-link" to="/rpo">
-                Learn more
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            </article>
-
-            <article className="service-card">
-              <div className="service-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </div>
-              <h3 className="service-title">Payroll Services</h3>
-              <p className="service-text">Simplify payroll management with accurate, compliant, and efficient payroll services that remove the administrative burden.</p>
-              <ul className="service-points">
-                <li>Payroll Processing</li>
-                <li>Tax Compliance</li>
-                <li>Benefits Administration</li>
-                <li>Time &amp; Attendance Tracking</li>
-              </ul>
-              <Link className="service-card-link" to="/payroll">
-                Learn more
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            </article>
-          </div>
+          {loading ? (
+            <p className="admin-muted">Loading services...</p>
+          ) : (
+            <div className="services-grid">
+              {gridServices.map((service) => (
+                <article className="service-card" key={service.id || service.slug}>
+                  <div className="service-icon" aria-hidden="true">
+                    <ServiceIcon name={service.icon} />
+                  </div>
+                  <h3 className="service-title">{service.name}</h3>
+                  <p className="service-text">{service.shortDescription}</p>
+                  <ul className="service-points">
+                    {(Array.isArray(service.features) ? service.features : []).slice(0, 4).map((feature) => (
+                      <li key={feature.title}>{feature.title}</li>
+                    ))}
+                  </ul>
+                  <Link className="service-card-link" to={service.detailLink || `/services/${service.slug}`}>
+                    Learn more
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
 
           {/* IT Staffing Prominence */}
           <div className="staffing-spotlight">

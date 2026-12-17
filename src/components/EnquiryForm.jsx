@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useServices } from '../context/ServicesContext.jsx';
 
 export default function EnquiryForm() {
   const location = useLocation();
+  const { services } = useServices();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -64,32 +66,22 @@ export default function EnquiryForm() {
 
     setSubmitting(true);
     try {
-      const resp = await fetch('https://api.web3forms.com/submit', {
+      const resp = await fetch('/api/service-requests', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          access_key: '6cb43d82-538c-49e4-8740-40c6e2934598',
-          subject: `[V5 Enquiry] ${formData.service} — ${formData.fullName}`,
-          from_name: 'V5 Tech Innovations Website',
-          replyto: formData.email,
-          'Submission Type': 'Client Service Enquiry',
-          'Submitted At': new Date().toLocaleString('en-US', {
-            dateStyle: 'medium',
-            timeStyle: 'short'
-          }),
-          'Client Name': formData.fullName,
-          'Email': formData.email,
-          'Contact Number': formData.phone,
-          'Service Required': formData.service,
-          'Project / Enquiry Details': formData.message
+          fullName: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          service: formData.service,
+          message: formData.message
         })
       });
       const data = await resp.json();
-      if (!resp.ok || !data.success) {
-        setErrors({ message: data.message || 'Unable to send your enquiry right now.' });
+      if (!resp.ok || !data.ok) {
+        setErrors({ message: data.error || 'Unable to send your enquiry right now.' });
         return;
       }
       setSubmitted(true);
@@ -173,13 +165,15 @@ export default function EnquiryForm() {
               onChange={handleChange}
             >
               <option value="" disabled>Select a service</option>
-              <option value="AI Services">AI Services (Generative AI / Agents / ML)</option>
-              <option value="Cybersecurity Services">Cybersecurity Services (VAPT / Cloud / GRC)</option>
-              <option value="IT Consulting">IT Consulting</option>
-              <option value="Staffing Solutions">Staffing Solutions</option>
-              <option value="RPO Services">RPO Services</option>
-              <option value="Payroll Services">Payroll Services</option>
+              {services.map((service) => (
+                <option key={service.id || service.slug} value={service.name}>{service.name}</option>
+              ))}
               <option value="Other">Other / Not sure</option>
+              {formData.service &&
+                formData.service !== 'Other' &&
+                !services.some((service) => service.name === formData.service) && (
+                  <option value={formData.service}>{formData.service}</option>
+                )}
             </select>
           </div>
           <p className="field-error" role="status" aria-live="polite">{errors.service || ''}</p>

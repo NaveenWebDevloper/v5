@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
 
@@ -6,8 +6,23 @@ const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India'];
 const DEPARTMENTS = ['All', 'AI & Data', 'Cybersecurity', 'Engineering & Cloud', 'Staffing & RPO'];
 
 export default function CareersPage() {
+  const [roles, setRoles] = useState(OPEN_ROLES);
   const [locationFilter, setLocationFilter] = useState('All');
   const [deptFilter, setDeptFilter] = useState('All');
+
+  useEffect(() => {
+    fetch('/api/jobs')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        // The API is the source of truth, including when it returns an empty
+        // list (e.g. the admin archived every role). OPEN_ROLES stays as the
+        // fallback only when the request itself fails.
+        if (data && data.ok && Array.isArray(data.jobs)) {
+          setRoles(data.jobs);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -22,12 +37,12 @@ export default function CareersPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const filteredRoles = useMemo(() => {
-    return OPEN_ROLES.filter((role) => {
+    return roles.filter((role) => {
       const matchLoc = locationFilter === 'All' || role.location === locationFilter;
       const matchDept = deptFilter === 'All' || role.department === deptFilter;
       return matchLoc && matchDept;
     });
-  }, [locationFilter, deptFilter]);
+  }, [roles, locationFilter, deptFilter]);
 
   const handleApplyClick = (roleTitle) => {
     setFormData((prev) => ({ ...prev, role: roleTitle }));
@@ -74,33 +89,23 @@ export default function CareersPage() {
 
     setSubmitting(true);
     try {
-      const resp = await fetch('https://api.web3forms.com/submit', {
+      const resp = await fetch('/api/job-requests', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          access_key: '6cb43d82-538c-49e4-8740-40c6e2934598',
-          subject: `[V5 Careers] ${formData.role} — ${formData.fullName}`,
-          from_name: 'V5 Tech Innovations Careers',
-          replyto: formData.email,
-          'Submission Type': 'Job Application',
-          'Submitted At': new Date().toLocaleString('en-US', {
-            dateStyle: 'medium',
-            timeStyle: 'short'
-          }),
-          'Applicant Name': formData.fullName,
-          'Email Address': formData.email,
-          'Contact Number': formData.phone,
-          'Position Applied For': formData.role,
-          'Office Location': formData.preferredLocation,
-          'Resume / LinkedIn Profile': formData.resumeUrl || 'Not provided'
+          fullName: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          role: formData.role,
+          preferredLocation: formData.preferredLocation,
+          resumeUrl: formData.resumeUrl
         })
       });
       const data = await resp.json();
-      if (!resp.ok || !data.success) {
-        setErrors({ role: data.message || 'Unable to submit your application right now.' });
+      if (!resp.ok || !data.ok) {
+        setErrors({ role: data.error || 'Unable to submit your application right now.' });
         return;
       }
       setSubmitted(true);
@@ -253,7 +258,7 @@ export default function CareersPage() {
                   </p>
                   <p className="job-summary">{role.summary}</p>
                   <div className="job-skills">
-                    {role.skills.map((skill) => (
+                    {(Array.isArray(role.skills) ? role.skills : []).map((skill) => (
                       <span className="staffing-spec-pill" key={skill}>{skill}</span>
                     ))}
                   </div>
@@ -384,7 +389,7 @@ export default function CareersPage() {
                       onChange={handleChange}
                     >
                       <option value="" disabled>Select a role</option>
-                      {OPEN_ROLES.map((r) => (
+                      {roles.map((r) => (
                         <option key={r.id} value={r.title}>{r.title}</option>
                       ))}
                       <option value="General Application">General Application</option>

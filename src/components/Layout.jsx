@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useServices } from '../context/ServicesContext.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,8 +19,12 @@ export default function Layout({ children }) {
   const lenisRef = useRef(null);
   const headerRef = useRef(null);
   const mainRef = useRef(null);
+  const lastLogoTapRef = useRef(0);
+  const logoTapTimerRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const { services } = useServices();
+  const activeServices = services.filter((service) => service.isActive !== false);
 
   // Initialize Lenis smooth scrolling + sync with GSAP ScrollTrigger
   useEffect(() => {
@@ -282,6 +287,9 @@ export default function Layout({ children }) {
     document.addEventListener('click', onClickOutside);
     window.addEventListener('resize', onResize);
     return () => {
+      if (logoTapTimerRef.current) {
+        window.clearTimeout(logoTapTimerRef.current);
+      }
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('click', onClickOutside);
       window.removeEventListener('resize', onResize);
@@ -293,11 +301,37 @@ export default function Layout({ children }) {
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
+  const handleLogoTap = (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - lastLogoTapRef.current < 380) {
+      if (logoTapTimerRef.current) {
+        window.clearTimeout(logoTapTimerRef.current);
+        logoTapTimerRef.current = null;
+      }
+      lastLogoTapRef.current = 0;
+      navigate('/admin');
+      return;
+    }
+
+    lastLogoTapRef.current = now;
+    logoTapTimerRef.current = window.setTimeout(() => {
+      logoTapTimerRef.current = null;
+      if (location.pathname !== '/') {
+        navigate('/');
+      } else if (lenisRef.current) {
+        lenisRef.current.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 320);
+  };
+
   return (
     <>
       <header ref={headerRef} className={`site-header${scrolled ? ' scrolled' : ''}`} id="site-header">
         <div className="container nav-wrap">
-          <Link className="brand" to="/" aria-label="V5 Tech Innovations home">
+          <Link className="brand" to="/" aria-label="V5 Tech Innovations home" onClick={handleLogoTap}>
             <img src="/logo.png" alt="V5 Tech Innovations" className="brand-logo" width="170" height="46" />
           </Link>
 
@@ -330,12 +364,16 @@ export default function Layout({ children }) {
                 </svg>
               </button>
               <div className="nav-dropdown-menu" role="menu">
-                <Link className="nav-dropdown-link" to="/ai-services" role="menuitem">AI Services</Link>
-                <Link className="nav-dropdown-link" to="/cybersecurity" role="menuitem">Cybersecurity Services</Link>
-                <Link className="nav-dropdown-link" to="/it-consulting" role="menuitem">IT Consulting</Link>
-                <Link className="nav-dropdown-link" to="/staffing" role="menuitem">Staffing Solutions</Link>
-                <Link className="nav-dropdown-link" to="/rpo" role="menuitem">RPO Services</Link>
-                <Link className="nav-dropdown-link" to="/payroll" role="menuitem">Payroll Services</Link>
+                {activeServices.map((service) => (
+                  <Link
+                    className="nav-dropdown-link"
+                    to={service.detailLink || `/services/${service.slug}`}
+                    role="menuitem"
+                    key={service.id || service.slug}
+                  >
+                    {service.name}
+                  </Link>
+                ))}
               </div>
             </div>
 
@@ -373,7 +411,7 @@ export default function Layout({ children }) {
       <footer className="site-footer">
         <div className="container footer-inner">
           <div className="footer-brand-col">
-            <Link className="brand brand-footer" to="/" aria-label="V5 Tech Innovations home">
+            <Link className="brand brand-footer" to="/" aria-label="V5 Tech Innovations home" onClick={handleLogoTap}>
               <img src="/logo.png" alt="V5 Tech Innovations" className="brand-logo brand-logo-footer" width="170" height="46" />
             </Link>
             <p className="footer-tagline">
@@ -403,12 +441,11 @@ export default function Layout({ children }) {
           <div className="footer-nav-col">
             <h4 className="footer-heading">Services</h4>
             <ul className="footer-links">
-              <li><Link to="/ai-services">AI Services</Link></li>
-              <li><Link to="/cybersecurity">Cybersecurity Services</Link></li>
-              <li><Link to="/it-consulting">IT Consulting</Link></li>
-              <li><Link to="/staffing">Staffing Solutions</Link></li>
-              <li><Link to="/rpo">RPO Services</Link></li>
-              <li><Link to="/payroll">Payroll Services</Link></li>
+              {activeServices.map((service) => (
+                <li key={service.id || service.slug}>
+                  <Link to={service.detailLink || `/services/${service.slug}`}>{service.name}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 

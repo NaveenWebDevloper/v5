@@ -14,6 +14,11 @@ import {
 import TermsOfUsePage from './pages/TermsOfUsePage.jsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
 import CareersPage from './pages/CareersPage.jsx';
+import ServiceDetailPage from './pages/ServiceDetailPage.jsx';
+import AdminLoginPage from './pages/admin/AdminLoginPage.jsx';
+import AdminForgotPasswordPage from './pages/admin/AdminForgotPasswordPage.jsx';
+import AdminResetPasswordPage from './pages/admin/AdminResetPasswordPage.jsx';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx';
 
 export default function App() {
   return (
@@ -28,8 +33,13 @@ export default function App() {
         <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/careers" element={<CareersPage />} />
+        <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/terms-of-use" element={<TermsOfUsePage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
+        <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </Layout>

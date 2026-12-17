@@ -1,42 +1,63 @@
 # V5 Tech Innovations Website
 
-A responsive one-page static website for V5 Tech Innovations, a staffing and IT consulting firm.
+A responsive React website for V5 Tech Innovations, an AI, cybersecurity, staffing and IT consulting firm with offices in Sterling, Virginia and Hyderabad, India.
 
-## Files
+## Tech stack
 
-- `index.html` — homepage (hero, services, about, why choose us, CTA, enquiry form, footer)
-- `styles.css` — responsive styling
-- `script.js` — mobile navigation, form validation, WhatsApp links, enquiry form mailto handoff
+- **Frontend:** React 19, Vite 6, React Router 7
+- **Animation:** GSAP + ScrollTrigger, Lenis smooth scrolling
+- **Backend:** Vercel serverless functions in `api/`, MongoDB (`mongodb` driver)
+- **Auth:** scrypt password hashing, signed session cookies, one-time password reset tokens
 
-## Features
+## Commands
 
-- WhatsApp floating chat button and WhatsApp CTAs
-- Enquiry form with client-side validation
-- Mobile-friendly navigation
-- Accessible form labels and keyboard focus states
-- Responsive layout for desktop, tablet, and mobile
-
-## Configuration
-
-Before going live, update the contact details in `index.html` and the configuration block at the top of `script.js`:
-
-```js
-var CONFIG = {
-  whatsappNumber: '17038140753',
-  whatsappMessage: 'Hello V5 Tech Innovations, I would like to learn more about your services.',
-  enquiryEmail: 'info@v5tech.ai'
-};
+```bash
+npm install
+npm run dev      # local dev server (also emulates /api routes)
+npm run build    # production build to dist/
+npm run preview  # preview the production build
 ```
 
-The enquiry form opens the visitor's email client with a pre-filled message. To receive submissions directly on the site, connect a form service such as Formspree, Netlify Forms, or Web3Forms.
+## Environment variables
+
+Copy `.env.example` to `.env` and fill in:
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string (required) |
+| `MONGODB_DB` | Database name, defaults to `v5tech` |
+| `ADMIN_SESSION_SECRET` | Secret used to sign admin session cookies |
+| `ADMIN_RECOVERY_KEY` | Key required for the forgot-password flow |
+| `ADMIN_DEFAULT_EMAIL` / `ADMIN_DEFAULT_PASSWORD` | One-time seed for the first admin account |
+
+Optional email delivery for the legacy `/api/enquiry` handler: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL`, `ENQUIRY_WEBHOOK_URL`.
+
+## Pages
+
+`/`, `/ai-services`, `/cybersecurity`, `/it-consulting`, `/staffing`, `/rpo`, `/payroll`, `/about`, `/careers`, `/services/:slug` (generated service pages), `/terms-of-use`, `/privacy-policy`, plus the admin area under `/admin`.
+
+The admin area is intentionally hidden: double-tap the logo in the header or footer to open `/admin`.
+
+## Admin features
+
+Sign in with the seeded admin credentials to:
+
+- Review and manage **service enquiries** (status, delete, CSV export)
+- Review and manage **job applications** (status, delete, CSV export)
+- Post, edit, close/reopen and delete **job listings** shown on the Careers page
+- Manage the **service catalogue** that powers the public website
+- Update admin name, login email and password; recover a lost password with the configured recovery key
+
+### Managing services
+
+The **Services** tab lists every service in MongoDB — including hidden ones — with its slug, display order, visibility and destination link. Hidden services stay in the list with a **Show on Website** button; a **Show hidden** checkbox in the list toolbar toggles whether they are displayed (on by default). Create a service with a name, slug, descriptions, icon, tags, repeatable capabilities and display order. Services without an "Existing Page Link" render at `/services/:slug` using the standard service template. Changes appear on the homepage cards, header Services dropdown, footer list, enquiry form dropdown and generated detail pages as soon as the page loads — no rebuild required.
+
+On a fresh database, the six existing services are seeded automatically from `api/_lib/defaultServices.js` and keep linking to their dedicated pages (`/ai-services`, `/cybersecurity`, etc.). A one-time marker prevents the defaults from reappearing after an intentional delete.
+
+### Job seeding
+
+The six roles previously hard-coded on the Careers page are seeded into the `jobs` collection on the first API request from `api/_lib/defaultJobs.js`, which reuses `src/data/careersData.js` as the single source of truth. They are therefore editable, archiveable and deletable from the Jobs tab, and the Careers page reads them from MongoDB. A one-time `jobs_seeded_v1` marker prevents re-seeding after an intentional delete; the built-in list is only used as a fallback if the API request fails.
 
 ## Deployment
 
-This repository can be hosted with GitHub Pages:
-
-1. Go to **Settings → Pages** in this repository.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`.
-4. Save. Your site will be available at `https://<username>.github.io/<repo-name>/`.
-
-No build step is required.
+Deploy to Vercel (`vercel.json` handles SPA rewrites and serverless API routes). Set the environment variables above in the Vercel project settings. `public/robots.txt` disallows `/admin` and `public/sitemap.xml` lists the static public pages.
