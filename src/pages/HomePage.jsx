@@ -233,7 +233,7 @@ export default function HomePage() {
         <div className="container about-layout">
           <div className="about-media">
             <div className="about-photo-wrap">
-              <img className="about-photo" src="https://www.v5tech.ai/wp-content/uploads/2024/10/about-Is.jpg" alt="V5 Tech Innovations team collaborating" loading="lazy" width="1000" height="1200" />
+              <img className="about-photo" src="/images/about-team.jpg" alt="V5 Tech Innovations team collaborating" loading="lazy" width="550" height="634" />
               <div className="about-float-card">
                 <div className="about-float-icon" aria-hidden="true">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="m9 11 3 3L22 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
