@@ -5,11 +5,9 @@ export default function EnquiryForm() {
   const location = useLocation();
   const [formData, setFormData] = useState({
     fullName: '',
-    company: '',
     email: '',
     phone: '',
     service: '',
-    contactMethod: 'Email',
     message: ''
   });
   const [errors, setErrors] = useState({});
@@ -35,13 +33,16 @@ export default function EnquiryForm() {
   const validate = () => {
     const nextErrors = {};
     if (!formData.fullName.trim()) {
-      nextErrors.fullName = 'Please enter your full name.';
+      nextErrors.fullName = 'Please enter your name.';
     }
     const email = formData.email.trim();
     if (!email) {
-      nextErrors.email = 'Please enter your business email address.';
+      nextErrors.email = 'Please enter your email address.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!formData.phone.trim()) {
+      nextErrors.phone = 'Please enter your contact number.';
     }
     if (!formData.service.trim()) {
       nextErrors.service = 'Please select a service.';
@@ -80,11 +81,9 @@ export default function EnquiryForm() {
             timeStyle: 'short'
           }),
           'Client Name': formData.fullName,
-          'Business Email': formData.email,
-          'Company Name': formData.company || 'Not provided',
-          'Contact Number': formData.phone || 'Not provided',
+          'Email': formData.email,
+          'Contact Number': formData.phone,
           'Service Required': formData.service,
-          'Preferred Contact Method': formData.contactMethod,
           'Project / Enquiry Details': formData.message
         })
       });
@@ -96,11 +95,9 @@ export default function EnquiryForm() {
       setSubmitted(true);
       setFormData({
         fullName: '',
-        company: '',
         email: '',
         phone: '',
         service: '',
-        contactMethod: 'Email',
         message: ''
       });
       setErrors({});
@@ -117,7 +114,7 @@ export default function EnquiryForm() {
     <form className="enquiry-form" id="enquiry-form" onSubmit={handleSubmit} noValidate>
       <div className="form-row">
         <div className="form-field">
-          <label className="form-label" htmlFor="fullName">Full name <span className="req">*</span></label>
+          <label className="form-label" htmlFor="fullName">Name <span className="req">*</span></label>
           <input
             className={`form-input${errors.fullName ? ' has-error' : ''}`}
             type="text"
@@ -132,23 +129,7 @@ export default function EnquiryForm() {
           <p className="field-error" role="status" aria-live="polite">{errors.fullName || ''}</p>
         </div>
         <div className="form-field">
-          <label className="form-label" htmlFor="company">Company name</label>
-          <input
-            className="form-input"
-            type="text"
-            id="company"
-            name="company"
-            autoComplete="organization"
-            placeholder="Your company"
-            value={formData.company}
-            onChange={handleChange}
-          />
-        </div>
-      </div>
-
-      <div className="form-row">
-        <div className="form-field">
-          <label className="form-label" htmlFor="email">Business email <span className="req">*</span></label>
+          <label className="form-label" htmlFor="email">Email <span className="req">*</span></label>
           <input
             className={`form-input${errors.email ? ' has-error' : ''}`}
             type="email"
@@ -162,22 +143,24 @@ export default function EnquiryForm() {
           />
           <p className="field-error" role="status" aria-live="polite">{errors.email || ''}</p>
         </div>
+      </div>
+
+      <div className="form-row">
         <div className="form-field">
-          <label className="form-label" htmlFor="phone">Contact number</label>
+          <label className="form-label" htmlFor="phone">Contact number <span className="req">*</span></label>
           <input
-            className="form-input"
+            className={`form-input${errors.phone ? ' has-error' : ''}`}
             type="tel"
             id="phone"
             name="phone"
             autoComplete="tel"
+            required
             placeholder="+1 (555) 000-0000"
             value={formData.phone}
             onChange={handleChange}
           />
+          <p className="field-error" role="status" aria-live="polite">{errors.phone || ''}</p>
         </div>
-      </div>
-
-      <div className="form-row">
         <div className="form-field">
           <label className="form-label" htmlFor="service">Service required <span className="req">*</span></label>
           <div className="select-wrap">
@@ -200,21 +183,6 @@ export default function EnquiryForm() {
             </select>
           </div>
           <p className="field-error" role="status" aria-live="polite">{errors.service || ''}</p>
-        </div>
-        <div className="form-field">
-          <label className="form-label" htmlFor="contactMethod">Preferred contact method</label>
-          <div className="select-wrap">
-            <select
-              className="form-input form-select"
-              id="contactMethod"
-              name="contactMethod"
-              value={formData.contactMethod}
-              onChange={handleChange}
-            >
-              <option value="Email">Email</option>
-              <option value="Phone">Phone call</option>
-            </select>
-          </div>
         </div>
       </div>
 

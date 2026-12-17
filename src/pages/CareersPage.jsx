@@ -15,8 +15,7 @@ export default function CareersPage() {
     phone: '',
     role: '',
     preferredLocation: 'Sterling, VA',
-    resumeUrl: '',
-    coverNote: ''
+    resumeUrl: ''
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +49,7 @@ export default function CareersPage() {
   const validate = () => {
     const nextErrors = {};
     if (!formData.fullName.trim()) {
-      nextErrors.fullName = 'Please enter your full name.';
+      nextErrors.fullName = 'Please enter your name.';
     }
     const email = formData.email.trim();
     if (!email) {
@@ -58,11 +57,11 @@ export default function CareersPage() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = 'Please enter a valid email address.';
     }
+    if (!formData.phone.trim()) {
+      nextErrors.phone = 'Please enter your phone number.';
+    }
     if (!formData.role.trim()) {
       nextErrors.role = 'Please select a role or General Application.';
-    }
-    if (!formData.coverNote.trim() || formData.coverNote.trim().length < 10) {
-      nextErrors.coverNote = 'Please share a brief summary of your experience.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -93,16 +92,15 @@ export default function CareersPage() {
           }),
           'Applicant Name': formData.fullName,
           'Email Address': formData.email,
-          'Contact Number': formData.phone || 'Not provided',
+          'Contact Number': formData.phone,
           'Position Applied For': formData.role,
           'Office Location': formData.preferredLocation,
-          'Resume / LinkedIn Profile': formData.resumeUrl || 'Not provided',
-          'Experience Summary': formData.coverNote
+          'Resume / LinkedIn Profile': formData.resumeUrl || 'Not provided'
         })
       });
       const data = await resp.json();
       if (!resp.ok || !data.success) {
-        setErrors({ coverNote: data.message || 'Unable to submit your application right now.' });
+        setErrors({ role: data.message || 'Unable to submit your application right now.' });
         return;
       }
       setSubmitted(true);
@@ -112,13 +110,12 @@ export default function CareersPage() {
         phone: '',
         role: '',
         preferredLocation: 'Sterling, VA',
-        resumeUrl: '',
-        coverNote: ''
+        resumeUrl: ''
       });
       setErrors({});
     } catch {
       setErrors({
-        coverNote: 'Network error while submitting. Please try again or email hr@v5tech.ai.'
+        role: 'Network error while submitting. Please try again or email hr@v5tech.ai.'
       });
     } finally {
       setSubmitting(false);
@@ -313,7 +310,7 @@ export default function CareersPage() {
             <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
               <div className="form-row">
                 <div className="form-field">
-                  <label className="form-label" htmlFor="c-fullName">Full name <span className="req">*</span></label>
+                  <label className="form-label" htmlFor="c-fullName">Name <span className="req">*</span></label>
                   <input
                     className={`form-input${errors.fullName ? ' has-error' : ''}`}
                     type="text"
@@ -344,16 +341,18 @@ export default function CareersPage() {
 
               <div className="form-row">
                 <div className="form-field">
-                  <label className="form-label" htmlFor="c-phone">Phone number</label>
+                  <label className="form-label" htmlFor="c-phone">Phone number <span className="req">*</span></label>
                   <input
-                    className="form-input"
+                    className={`form-input${errors.phone ? ' has-error' : ''}`}
                     type="tel"
                     id="c-phone"
                     name="phone"
+                    required
                     placeholder="+1 (555) 000-0000"
                     value={formData.phone}
                     onChange={handleChange}
                   />
+                  <p className="field-error" role="status" aria-live="polite">{errors.phone || ''}</p>
                 </div>
                 <div className="form-field">
                   <label className="form-label" htmlFor="c-location">Preferred location</label>
@@ -405,21 +404,6 @@ export default function CareersPage() {
                     onChange={handleChange}
                   />
                 </div>
-              </div>
-
-              <div className="form-field">
-                <label className="form-label" htmlFor="c-coverNote">Experience summary / Cover note <span className="req">*</span></label>
-                <textarea
-                  className={`form-input form-textarea${errors.coverNote ? ' has-error' : ''}`}
-                  id="c-coverNote"
-                  name="coverNote"
-                  rows="5"
-                  required
-                  placeholder="Briefly share your core skills, years of experience, and availability..."
-                  value={formData.coverNote}
-                  onChange={handleChange}
-                />
-                <p className="field-error" role="status" aria-live="polite">{errors.coverNote || ''}</p>
               </div>
 
               <p className="form-note">
