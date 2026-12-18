@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
 import { jobDetailPath, jobMatchesKey } from '../data/jobLinks.js';
+import { USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 
 const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India'];
 
@@ -344,7 +345,7 @@ export default function CareersPage() {
                 </span>
                 <div>
                   <span className="contact-detail-label">Office Locations</span>
-                  <span className="contact-detail-value">Sterling, VA (USA) &middot; Hyderabad (India)</span>
+                  <span className="contact-detail-value">{USA_OFFICE_ADDRESS} &middot; Hyderabad (India)</span>
                 </div>
               </div>
             </div>

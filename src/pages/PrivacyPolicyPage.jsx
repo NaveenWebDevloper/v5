@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { COMPANY_COPYRIGHT, USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -250,11 +251,11 @@ export default function PrivacyPolicyPage() {
               <p>For questions, concerns, or requests regarding this Privacy Policy or the handling of personal information, please contact:</p>
               <p>
                 <strong>V5 Tech Innovations</strong><br />
-                Virginia, United States<br />
+                {USA_OFFICE_ADDRESS}<br />
                 <strong>Email:</strong> <a href="mailto:hr@v5tech.ai">hr@v5tech.ai</a><br />
                 <strong>Website:</strong> <a href="https://www.v5tech.ai" target="_blank" rel="noopener noreferrer">www.v5tech.ai</a>
               </p>
-              <p>&copy; 2027 V5 Tech Innovations. All Rights Reserved.</p>
+              <p>{COMPANY_COPYRIGHT}</p>
             </section>
           </article>
         </div>

@@ -95,6 +95,7 @@ In the Vercel project: **Settings → Environment Variables**. Add these for **P
 | `ADMIN_RECOVERY_KEY` | Different long random string |
 | `ADMIN_DEFAULT_EMAIL` | `hr@v5tech.ai` (only used to seed the first admin) |
 | `ADMIN_DEFAULT_PASSWORD` | Strong temporary password; change it after first login |
+| `VITE_WEB3FORMS_ACCESS_KEY` | Web3Forms form access key for enquiry email notifications |
 
 Do **not** put real values in `.env` and commit them — `.env` is git-ignored. `.env.example` contains placeholders only.
 
@@ -214,7 +215,7 @@ Once the domain resolves to Vercel, test in this order:
 | `https://www.v5tech.ai/api/services` | JSON with `ok: true` and active services only |
 | `https://www.v5tech.ai/robots.txt` | `/admin` disallowed, sitemap URL correct |
 | `https://www.v5tech.ai/sitemap.xml` | Lists the canonical hostname you chose |
-| Contact / enquiry form | Submitting creates a record in MongoDB `service_requests` |
+| Contact / enquiry form | Submitting creates a record in MongoDB `service_requests` and sends a Web3Forms notification to the admin inbox configured in Web3Forms |
 | Careers application form | Submitting creates a record in MongoDB `job_requests` |
 | Admin login | `/admin` works; double-tap the logo to reveal the entry point |
 | Admin → Services | Hidden services remain visible with **Show on Website** |
@@ -277,7 +278,8 @@ Leave the Vercel domain configured; it will simply not receive traffic until you
 - **Seeding:** the six services and six careers roles are inserted automatically the first time the API runs against an empty database, then marked so they are never re-seeded after an intentional delete.
 - **Admin entry:** intentionally hidden — double-tap the logo in the header/footer.
 - **SEO:** `public/sitemap.xml` and `public/robots.txt` hard-code `https://www.v5tech.ai/`. Keep `www` canonical or edit those files before deploying.
-- **Legacy endpoint:** `api/enquiry.js` can email via SMTP/webhook but is not used by the current form; the live form writes to MongoDB. No SMTP configuration is required for the website to work.
+- **Enquiry notifications:** the live form saves to MongoDB and submits to Web3Forms from the browser. Server-side Web3Forms calls are not used because Web3Forms requires a paid plan and a whitelisted server IP for those; Vercel serverless IPs are not stable.
+- **Legacy endpoint:** `api/enquiry.js` can email via SMTP/webhook but is not used by the current form. No SMTP configuration is required for the website to work.
 
 ---
 

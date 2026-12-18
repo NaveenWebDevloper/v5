@@ -4,6 +4,7 @@ import EnquiryForm from '../components/EnquiryForm.jsx';
 import ServiceIcon from '../components/ServiceIcon.jsx';
 import { LINKEDIN_URL } from '../components/Layout.jsx';
 import { useServices } from '../context/ServicesContext.jsx';
+import { USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 
 const CLIENTS = [
   { name: 'Seneca Resources', src: '/clients/seneca-resources.svg' },
@@ -384,7 +385,7 @@ export default function HomePage() {
                 </span>
                 <div>
                   <span className="contact-detail-label">USA office</span>
-                  <span className="contact-detail-value">Suite 101, 42618 Trade W Dr, Sterling, VA 20166</span>
+                  <span className="contact-detail-value">{USA_OFFICE_ADDRESS}</span>
                 </div>
               </div>
               <div className="contact-detail">

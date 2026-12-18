@@ -29,8 +29,11 @@ Copy `.env.example` to `.env` and fill in:
 | `ADMIN_SESSION_SECRET` | Secret used to sign admin session cookies |
 | `ADMIN_RECOVERY_KEY` | Key required for the forgot-password flow |
 | `ADMIN_DEFAULT_EMAIL` / `ADMIN_DEFAULT_PASSWORD` | One-time seed for the first admin account |
+| `VITE_WEB3FORMS_ACCESS_KEY` | Public Web3Forms form access key used to email enquiry notifications from the browser |
 
 Optional email delivery for the legacy `/api/enquiry` handler: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL`, `ENQUIRY_WEBHOOK_URL`.
+
+The live enquiry form saves every enquiry to MongoDB and then sends an admin notification through Web3Forms directly from the browser. Web3Forms recommends browser-side submissions; server-side submissions require a paid plan with a whitelisted server IP. The recipient inbox is configured in the Web3Forms dashboard.
 
 ## Pages
 

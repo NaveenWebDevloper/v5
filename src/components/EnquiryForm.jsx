@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useServices } from '../context/ServicesContext.jsx';
+import { submitWeb3FormsEnquiry } from '../data/web3forms.js';
 
 export default function EnquiryForm() {
   const location = useLocation();
@@ -10,11 +11,13 @@ export default function EnquiryForm() {
     email: '',
     phone: '',
     service: '',
-    message: ''
+    message: '',
+    botcheck: ''
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [emailNotice, setEmailNotice] = useState('');
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -62,6 +65,7 @@ export default function EnquiryForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(false);
+    setEmailNotice('');
     if (!validate()) return;
 
     setSubmitting(true);
@@ -84,13 +88,27 @@ export default function EnquiryForm() {
         setErrors({ message: data.error || 'Unable to send your enquiry right now.' });
         return;
       }
+
+      // MongoDB is the source of truth. Web3Forms is the admin notification
+      // layer; a delivery failure must not make the visitor resend the lead.
+      const emailResult = await submitWeb3FormsEnquiry(formData);
+      if (!emailResult.ok) {
+        console.error('Web3Forms notification failed:', emailResult.error);
+        setEmailNotice(
+          emailResult.skipped
+            ? 'Your enquiry was saved, but email notifications are not configured yet.'
+            : 'Your enquiry was saved, but the email notification could not be sent.'
+        );
+      }
+
       setSubmitted(true);
       setFormData({
         fullName: '',
         email: '',
         phone: '',
         service: '',
-        message: ''
+        message: '',
+        botcheck: ''
       });
       setErrors({});
     } catch {
@@ -104,6 +122,17 @@ export default function EnquiryForm() {
 
   return (
     <form className="enquiry-form" id="enquiry-form" onSubmit={handleSubmit} noValidate>
+      <input
+        className="web3forms-botcheck"
+        type="text"
+        name="botcheck"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ display: 'none' }}
+        value={formData.botcheck}
+        onChange={handleChange}
+      />
       <div className="form-row">
         <div className="form-field">
           <label className="form-label" htmlFor="fullName">Name <span className="req">*</span></label>
@@ -224,6 +253,7 @@ export default function EnquiryForm() {
           <div>
             <strong>Thank you for contacting V5 Tech Innovations.</strong>
             <p>Our team will respond within one business day.</p>
+            {emailNotice && <p className="form-note">{emailNotice}</p>}
           </div>
         </div>
       )}

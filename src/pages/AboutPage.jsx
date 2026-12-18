@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LINKEDIN_URL } from '../components/Layout.jsx';
+import { USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 
 export default function AboutPage() {
   return (
@@ -105,7 +106,7 @@ export default function AboutPage() {
               <h3>Sterling, Virginia</h3>
               <p>Our U.S. headquarters leads client strategy, enterprise account management, AI &amp; IT consulting delivery, and nationwide staffing across North America.</p>
               <div className="office-meta">
-                <span><strong>Address:</strong> Suite 101, 42618 Trade W Dr, Sterling, VA 20166</span>
+                <span><strong>Address:</strong> {USA_OFFICE_ADDRESS}</span>
                 <span><strong>Phone:</strong> <a href="tel:+17038140753">+1-703-814-0753</a></span>
                 <span><strong>Email:</strong> <a href="mailto:hr@v5tech.ai">hr@v5tech.ai</a></span>
               </div>

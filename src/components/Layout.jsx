@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useServices } from '../context/ServicesContext.jsx';
+import { COMPANY_COPYRIGHT, USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -454,13 +455,13 @@ export default function Layout({ children }) {
             <ul className="footer-links footer-contact-list">
               <li><a href="tel:+17038140753">+1-703-814-0753</a></li>
               <li><a href="mailto:hr@v5tech.ai">hr@v5tech.ai</a></li>
-              <li><span className="footer-muted">Sterling, Virginia, USA</span></li>
+              <li><span className="footer-muted">{USA_OFFICE_ADDRESS}</span></li>
             </ul>
           </div>
         </div>
 
         <div className="container footer-bottom">
-          <p className="footer-copy">&copy; 2027 V5 Tech Innovations. All Rights Reserved.</p>
+          <p className="footer-copy">{COMPANY_COPYRIGHT}</p>
           <div className="footer-legal-links">
             <Link to="/privacy-policy">Privacy Policy</Link>
             <Link to="/terms-of-use">Terms of Use</Link>
