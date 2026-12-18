@@ -14,6 +14,7 @@ import {
 import TermsOfUsePage from './pages/TermsOfUsePage.jsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
 import CareersPage from './pages/CareersPage.jsx';
+import JobDetailPage from './pages/JobDetailPage.jsx';
 import ServiceDetailPage from './pages/ServiceDetailPage.jsx';
 import AdminLoginPage from './pages/admin/AdminLoginPage.jsx';
 import AdminForgotPasswordPage from './pages/admin/AdminForgotPasswordPage.jsx';
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/careers" element={<CareersPage />} />
         <Route path="/careers/:jobKey" element={<CareersPage />} />
+        <Route path="/jobs/:slug" element={<JobDetailPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/terms-of-use" element={<TermsOfUsePage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

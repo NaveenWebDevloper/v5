@@ -2,11 +2,24 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useServices } from '../../context/ServicesContext.jsx';
 import { SERVICE_ICON_OPTIONS } from '../../components/ServiceIcon.jsx';
+import { jobApplyLink, jobDetailPath, slugifyJobKey } from '../../data/jobLinks.js';
 
 const SERVICE_STATUSES = ['New', 'In Progress', 'Contacted', 'Closed'];
 const JOB_STATUSES = ['New', 'Shortlisted', 'Interviewing', 'Rejected', 'Hired'];
-const DEPARTMENTS = ['AI & Data', 'Cybersecurity', 'Engineering & Cloud', 'Staffing & RPO'];
 const LOCATIONS = ['Sterling, VA', 'Hyderabad, India'];
+
+function blankJobForm() {
+  return {
+    title: '',
+    slug: '',
+    location: 'Sterling, VA',
+    type: 'Full-Time',
+    shortDescription: '',
+    longDescription: '',
+    skills: '',
+    isActive: true
+  };
+}
 
 function blankServiceForm(nextOrder = 1) {
   return {
@@ -66,16 +79,7 @@ export default function AdminDashboardPage() {
 
   // Job form state
   const [editingJobId, setEditingJobId] = useState(null);
-  const [jobForm, setJobForm] = useState({
-    title: '',
-    slug: '',
-    department: 'AI & Data',
-    location: 'Sterling, VA',
-    type: 'Full-Time',
-    summary: '',
-    skills: '',
-    isActive: true
-  });
+  const [jobForm, setJobForm] = useState(blankJobForm);
   const [jobMsg, setJobMsg] = useState('');
   const [jobLinkMsg, setJobLinkMsg] = useState('');
 
@@ -336,13 +340,6 @@ export default function AdminDashboardPage() {
     setJobRequests((prev) => prev.filter((r) => r.id !== id));
   };
 
-  const jobApplyLink = (job) => {
-    const key = job.slug || job.id;
-    if (!key) return '';
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai';
-    return `${origin}/careers?apply=${encodeURIComponent(key)}#apply`;
-  };
-
   const copyJobApplyLink = async (job) => {
     const link = jobApplyLink(job);
     if (!link) return;
@@ -375,16 +372,7 @@ export default function AdminDashboardPage() {
 
     setJobMsg(editingJobId ? 'Job updated.' : 'Job posted successfully.');
     setEditingJobId(null);
-    setJobForm({
-      title: '',
-      slug: '',
-      department: 'AI & Data',
-      location: 'Sterling, VA',
-      type: 'Full-Time',
-      summary: '',
-      skills: '',
-      isActive: true
-    });
+    setJobForm(blankJobForm());
     loadAllData();
   };
 
@@ -1091,36 +1079,23 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setJobForm((p) => ({ ...p, slug: e.target.value }))}
                   />
                   <p className="form-note">
-                    LinkedIn/share link: {typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai'}/careers?apply={(jobForm.slug || jobForm.title || 'job-slug').toString().trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'job-slug'}#apply
+                    Apply link: {typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai'}/careers?apply={slugifyJobKey(jobForm.slug || jobForm.title) || 'job-slug'}#apply
+                    <br />
+                    Details link: {typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai'}/jobs/{slugifyJobKey(jobForm.slug || jobForm.title) || 'job-slug'}
                   </p>
                 </div>
-                <div className="form-row">
-                  <div className="form-field">
-                    <label className="form-label" htmlFor="j-dept">Department</label>
-                    <select
-                      className="form-input form-select"
-                      id="j-dept"
-                      value={jobForm.department}
-                      onChange={(e) => setJobForm((p) => ({ ...p, department: e.target.value }))}
-                    >
-                      {DEPARTMENTS.map((d) => (
-                        <option key={d} value={d}>{d}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="form-field">
-                    <label className="form-label" htmlFor="j-loc">Location</label>
-                    <select
-                      className="form-input form-select"
-                      id="j-loc"
-                      value={jobForm.location}
-                      onChange={(e) => setJobForm((p) => ({ ...p, location: e.target.value }))}
-                    >
-                      {LOCATIONS.map((l) => (
-                        <option key={l} value={l}>{l}</option>
-                      ))}
-                    </select>
-                  </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="j-loc">Location</label>
+                  <select
+                    className="form-input form-select"
+                    id="j-loc"
+                    value={jobForm.location}
+                    onChange={(e) => setJobForm((p) => ({ ...p, location: e.target.value }))}
+                  >
+                    {LOCATIONS.map((l) => (
+                      <option key={l} value={l}>{l}</option>
+                    ))}
+                  </select>
                 </div>
                 <div className="form-row">
                   <div className="form-field">
@@ -1148,16 +1123,29 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div className="form-field">
-                  <label className="form-label" htmlFor="j-summary">Role Summary <span className="req">*</span></label>
+                  <label className="form-label" htmlFor="j-short-description">Short Description (card preview) <span className="req">*</span></label>
                   <textarea
                     className="form-input form-textarea"
-                    id="j-summary"
-                    rows="4"
+                    id="j-short-description"
+                    rows="3"
                     required
-                    placeholder="Describe responsibilities and core requirements..."
-                    value={jobForm.summary}
-                    onChange={(e) => setJobForm((p) => ({ ...p, summary: e.target.value }))}
+                    placeholder="One or two sentences shown on the careers job card..."
+                    value={jobForm.shortDescription}
+                    onChange={(e) => setJobForm((p) => ({ ...p, shortDescription: e.target.value }))}
                   />
+                </div>
+                <div className="form-field">
+                  <label className="form-label" htmlFor="j-long-description">Long Description (job details page) <span className="req">*</span></label>
+                  <textarea
+                    className="form-input form-textarea"
+                    id="j-long-description"
+                    rows="10"
+                    required
+                    placeholder="Full role overview, responsibilities, expectations, and qualifications. Use a blank line between paragraphs..."
+                    value={jobForm.longDescription}
+                    onChange={(e) => setJobForm((p) => ({ ...p, longDescription: e.target.value }))}
+                  />
+                  <p className="form-note">Use blank lines to start a new paragraph on the job details page.</p>
                 </div>
                 {jobMsg && <p className="admin-muted"><strong>{jobMsg}</strong></p>}
                 <div className="form-actions">
@@ -1170,15 +1158,7 @@ export default function AdminDashboardPage() {
                       className="btn btn-outline"
                       onClick={() => {
                         setEditingJobId(null);
-                        setJobForm({
-                          title: '',
-                          department: 'AI & Data',
-                          location: 'Sterling, VA',
-                          type: 'Full-Time',
-                          summary: '',
-                          skills: '',
-                          isActive: true
-                        });
+                        setJobForm(blankJobForm());
                       }}
                     >
                       Cancel
@@ -1201,18 +1181,22 @@ export default function AdminDashboardPage() {
                         <div>
                           <strong>{job.title}</strong>
                           <div className="admin-item-meta">
-                            <span className="job-dept-badge">{job.department}</span>
                             <span className="admin-muted">{job.location} &middot; {job.type}</span>
                             <span className={`admin-service-badge${job.isActive === false ? ' is-inactive' : ''}`}>{job.isActive === false ? 'Closed' : 'Active'}</span>
                           </div>
                           <p className="admin-muted" style={{ marginTop: '8px', wordBreak: 'break-all' }}>
                             Apply link: {jobApplyLink(job)}
+                            <br />
+                            Details link: {typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai'}{jobDetailPath(job)}
                           </p>
                         </div>
                         <div className="admin-item-controls">
                           <button type="button" className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} onClick={() => copyJobApplyLink(job)}>
                             Copy Apply Link
                           </button>
+                          <a className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} href={jobDetailPath(job)} target="_blank" rel="noreferrer">
+                            View Details
+                          </a>
                           <button type="button" className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} onClick={() => toggleJobActive(job)}>
                             {job.isActive === false ? 'Reopen' : 'Close'}
                           </button>
@@ -1223,12 +1207,12 @@ export default function AdminDashboardPage() {
                             onClick={() => {
                               setEditingJobId(job.id);
                               setJobForm({
-                                title: job.title,
+                                title: job.title || '',
                                 slug: job.slug || '',
-                                department: job.department,
-                                location: job.location,
-                                type: job.type,
-                                summary: job.summary,
+                                location: job.location || LOCATIONS[0],
+                                type: job.type || 'Full-Time',
+                                shortDescription: job.shortDescription || job.summary || '',
+                                longDescription: job.longDescription || job.shortDescription || job.summary || '',
                                 skills: Array.isArray(job.skills) ? job.skills.join(', ') : '',
                                 isActive: job.isActive !== false
                               });
@@ -1242,7 +1226,7 @@ export default function AdminDashboardPage() {
                           </button>
                         </div>
                       </div>
-                      <p className="admin-item-body">{job.summary}</p>
+                      <p className="admin-item-body">{job.shortDescription || job.summary}</p>
                     </div>
                   ))}
                 </div>

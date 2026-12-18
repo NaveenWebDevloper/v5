@@ -1,19 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
+import { jobDetailPath, jobMatchesKey } from '../data/jobLinks.js';
 
 const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India'];
-const DEPARTMENTS = ['All', 'AI & Data', 'Cybersecurity', 'Engineering & Cloud', 'Staffing & RPO'];
-
-function roleMatchesKey(role, key) {
-  const needle = String(key || '').trim().toLowerCase();
-  if (!needle) return false;
-  return (
-    String(role.slug || '').trim().toLowerCase() === needle ||
-    String(role.id || '').trim().toLowerCase() === needle ||
-    String(role.title || '').trim().toLowerCase() === needle
-  );
-}
 
 export default function CareersPage() {
   const location = useLocation();
@@ -21,7 +11,6 @@ export default function CareersPage() {
   const [roles, setRoles] = useState(OPEN_ROLES);
   const [rolesLoaded, setRolesLoaded] = useState(false);
   const [locationFilter, setLocationFilter] = useState('All');
-  const [deptFilter, setDeptFilter] = useState('All');
   const [applyNotice, setApplyNotice] = useState('');
   const handledApplyRef = useRef('');
 
@@ -58,12 +47,10 @@ export default function CareersPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const filteredRoles = useMemo(() => {
-    return roles.filter((role) => {
-      const matchLoc = locationFilter === 'All' || role.location === locationFilter;
-      const matchDept = deptFilter === 'All' || role.department === deptFilter;
-      return matchLoc && matchDept;
-    });
-  }, [roles, locationFilter, deptFilter]);
+    return roles.filter(
+      (role) => locationFilter === 'All' || role.location === locationFilter
+    );
+  }, [roles, locationFilter]);
 
   const scrollToApply = (behavior = 'smooth') => {
     const applySection = document.getElementById('apply');
@@ -85,7 +72,7 @@ export default function CareersPage() {
     if (handledApplyRef.current === requestedJobKey.toLowerCase()) return;
     handledApplyRef.current = requestedJobKey.toLowerCase();
 
-    const matched = roles.find((role) => roleMatchesKey(role, requestedJobKey));
+    const matched = roles.find((role) => jobMatchesKey(role, requestedJobKey));
     if (matched) {
       setFormData((prev) => ({ ...prev, role: matched.title }));
       setApplyNotice(`Applying for ${matched.title}.`);
@@ -101,7 +88,7 @@ export default function CareersPage() {
 
   useEffect(() => {
     if (!requestedJobKey || !rolesLoaded) return;
-    const matched = roles.find((role) => roleMatchesKey(role, requestedJobKey));
+    const matched = roles.find((role) => jobMatchesKey(role, requestedJobKey));
     if (matched) {
       document.title = `Apply for ${matched.title} | V5 Tech Innovations`;
     }
@@ -246,7 +233,7 @@ export default function CareersPage() {
           <div className="section-heading">
             <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Open Positions</p>
             <h2 className="section-title">Current <span className="text-accent">opportunities</span></h2>
-            <p className="section-lead">Filter roles by location or practice area and apply directly online.</p>
+            <p className="section-lead">Filter roles by location, explore the full job details, and apply directly online.</p>
           </div>
 
           <div className="job-filters">
@@ -265,22 +252,6 @@ export default function CareersPage() {
                 ))}
               </div>
             </div>
-
-            <div className="job-filter-group">
-              <span className="job-filter-label">Department</span>
-              <div className="job-filter-pills">
-                {DEPARTMENTS.map((dept) => (
-                  <button
-                    key={dept}
-                    type="button"
-                    className={`job-filter-pill${deptFilter === dept ? ' is-active' : ''}`}
-                    onClick={() => setDeptFilter(dept)}
-                  >
-                    {dept}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           {filteredRoles.length === 0 ? (
@@ -289,10 +260,7 @@ export default function CareersPage() {
               <button
                 type="button"
                 className="btn btn-outline"
-                onClick={() => {
-                  setLocationFilter('All');
-                  setDeptFilter('All');
-                }}
+                onClick={() => setLocationFilter('All')}
               >
                 Reset Filters
               </button>
@@ -301,13 +269,16 @@ export default function CareersPage() {
             <div className="job-grid">
               {filteredRoles.map((role) => {
                 const jobKey = role.slug || role.id;
+                const detailPath = jobDetailPath(role);
                 return (
                 <article className="job-card" key={role.id || role.slug || role.title} id={jobKey ? `job-${jobKey}` : undefined}>
                   <div className="job-card-top">
-                    <span className="job-dept-badge">{role.department}</span>
+                    <span className="job-open-badge">Open Role</span>
                     <span className="job-type-tag">{role.type}</span>
                   </div>
-                  <h3 className="job-title">{role.title}</h3>
+                  <h3 className="job-title">
+                    <Link className="job-title-link" to={detailPath}>{role.title}</Link>
+                  </h3>
                   <p className="job-location">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z" stroke="currentColor" strokeWidth="1.8" />
@@ -315,22 +286,30 @@ export default function CareersPage() {
                     </svg>
                     {role.location}
                   </p>
-                  <p className="job-summary">{role.summary}</p>
+                  <p className="job-short-description">{role.shortDescription || role.summary}</p>
                   <div className="job-skills">
                     {(Array.isArray(role.skills) ? role.skills : []).map((skill) => (
                       <span className="staffing-spec-pill" key={skill}>{skill}</span>
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary job-apply-btn"
-                    onClick={() => handleApplyClick(role.title)}
-                  >
-                    Apply Now
-                    <svg className="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
+                  <div className="job-card-actions">
+                    <Link className="btn btn-outline job-details-btn" to={detailPath}>
+                      View Details
+                      <svg className="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn btn-primary job-apply-btn"
+                      onClick={() => handleApplyClick(role.title)}
+                    >
+                      Apply Now
+                      <svg className="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
                 </article>
                 );
               })}

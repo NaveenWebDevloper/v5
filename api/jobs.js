@@ -5,6 +5,7 @@ import { getAdminFromRequest, readJsonBody, requireAdmin } from './_lib/auth.js'
 
 const SEED_MARKER_KEY = 'jobs_seeded_v1';
 const SLUG_BACKFILL_KEY = 'jobs_slug_backfill_v1';
+const DESCRIPTION_MIGRATION_KEY = 'jobs_description_split_v3';
 
 function slugify(value) {
   return String(value || '')
@@ -13,6 +14,14 @@ function slugify(value) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 100);
+}
+
+const DEFAULT_JOB_BY_KEY = new Map();
+for (const job of DEFAULT_JOBS) {
+  for (const key of [job.slug, job.title]) {
+    const normalized = slugify(key);
+    if (normalized) DEFAULT_JOB_BY_KEY.set(normalized, job);
+  }
 }
 
 async function uniqueJobSlug(jobs, base, excludeId = null) {
@@ -48,6 +57,44 @@ async function backfillMissingSlugs(db, jobs) {
   await settings.updateOne(
     { key: SLUG_BACKFILL_KEY },
     { $set: { key: SLUG_BACKFILL_KEY, value: true, createdAt: new Date() } },
+    { upsert: true }
+  );
+}
+
+async function migrateDescriptions(db, jobs) {
+  const settings = db.collection('settings');
+  const marker = await settings.findOne({ key: DESCRIPTION_MIGRATION_KEY });
+  if (marker) return;
+
+  // One-time split of the legacy `summary` field into card and detail text.
+  // The six built-in roles also receive the richer descriptions from the
+  // canonical seed data. Custom jobs keep their existing values or summary.
+  const allJobs = await jobs.find({}).toArray();
+  for (const job of allJobs) {
+    const legacySummary = String(job.summary || '').trim();
+    let shortDescription = String(job.shortDescription || '').trim();
+    let longDescription = String(job.longDescription || '').trim();
+    const matchedDefault =
+      DEFAULT_JOB_BY_KEY.get(slugify(job.slug)) || DEFAULT_JOB_BY_KEY.get(slugify(job.title));
+
+    if (matchedDefault && (!longDescription || longDescription === legacySummary || longDescription === shortDescription)) {
+      shortDescription = String(matchedDefault.shortDescription || '').trim() || shortDescription;
+      longDescription = String(matchedDefault.longDescription || '').trim() || longDescription;
+    }
+
+    shortDescription = shortDescription || legacySummary;
+    longDescription = longDescription || shortDescription;
+    const update = { $set: { shortDescription, longDescription } };
+    if (Object.prototype.hasOwnProperty.call(job, 'department')) {
+      update.$unset = { department: '' };
+    }
+    // eslint-disable-next-line no-await-in-loop
+    await jobs.updateOne({ _id: job._id }, update);
+  }
+
+  await settings.updateOne(
+    { key: DESCRIPTION_MIGRATION_KEY },
+    { $set: { key: DESCRIPTION_MIGRATION_KEY, value: true, createdAt: new Date() } },
     { upsert: true }
   );
 }
@@ -89,6 +136,7 @@ export default async function handler(req, res) {
     const db = await getDb();
     const jobs = db.collection('jobs');
     await ensureSeeded(db, jobs);
+    await migrateDescriptions(db, jobs);
 
     if (req.method === 'GET') {
       const includeAll = req.query?.all === '1' && Boolean(getAdminFromRequest(req));
@@ -96,7 +144,17 @@ export default async function handler(req, res) {
       const list = await jobs.find(filter).sort({ createdAt: -1 }).toArray();
       return res.status(200).json({
         ok: true,
-        jobs: list.map((j) => ({ ...j, id: j._id.toString() }))
+        jobs: list.map((j) => {
+          const normalized = { ...j, id: j._id.toString() };
+          delete normalized.department;
+          normalized.shortDescription = String(
+            normalized.shortDescription || normalized.summary || ''
+          );
+          normalized.longDescription = String(
+            normalized.longDescription || normalized.shortDescription || ''
+          );
+          return normalized;
+        })
       });
     }
 
@@ -106,10 +164,10 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const body = readJsonBody(req);
       const title = String(body.title || '').trim();
-      const department = String(body.department || '').trim();
       const location = String(body.location || '').trim();
       const type = String(body.type || 'Full-Time').trim();
-      const summary = String(body.summary || '').trim();
+      const shortDescription = String(body.shortDescription ?? body.summary ?? '').trim();
+      const longDescription = String(body.longDescription || '').trim() || shortDescription;
       const skills = Array.isArray(body.skills)
         ? body.skills.map((s) => String(s).trim()).filter(Boolean)
         : String(body.skills || '')
@@ -117,10 +175,10 @@ export default async function handler(req, res) {
             .map((s) => s.trim())
             .filter(Boolean);
 
-      if (!title || !department || !location || !summary) {
+      if (!title || !location || !shortDescription) {
         return res.status(400).json({
           ok: false,
-          error: 'Title, department, location, and summary are required.'
+          error: 'Title, location, and short description are required.'
         });
       }
 
@@ -129,10 +187,10 @@ export default async function handler(req, res) {
       const doc = {
         title,
         slug,
-        department,
         location,
         type,
-        summary,
+        shortDescription,
+        longDescription,
         skills,
         isActive: body.isActive !== false,
         createdAt: new Date(),
@@ -158,10 +216,22 @@ export default async function handler(req, res) {
 
       const updates = { updatedAt: new Date() };
       if (body.title !== undefined) updates.title = String(body.title).trim();
-      if (body.department !== undefined) updates.department = String(body.department).trim();
       if (body.location !== undefined) updates.location = String(body.location).trim();
       if (body.type !== undefined) updates.type = String(body.type).trim();
-      if (body.summary !== undefined) updates.summary = String(body.summary).trim();
+      if (body.shortDescription !== undefined) {
+        updates.shortDescription = String(body.shortDescription).trim();
+      }
+      if (body.longDescription !== undefined) {
+        updates.longDescription = String(body.longDescription).trim();
+      }
+      // Legacy clients may still send `summary`; keep it as a fallback but
+      // derive the new card/detail fields from it when they are absent.
+      if (body.summary !== undefined) {
+        const summary = String(body.summary).trim();
+        updates.summary = summary;
+        if (updates.shortDescription === undefined) updates.shortDescription = summary;
+        if (updates.longDescription === undefined) updates.longDescription = summary;
+      }
       if (body.isActive !== undefined) updates.isActive = Boolean(body.isActive);
       if (body.skills !== undefined) {
         updates.skills = Array.isArray(body.skills)
@@ -179,7 +249,10 @@ export default async function handler(req, res) {
         updates.slug = await uniqueJobSlug(jobs, base, id);
       }
 
-      await jobs.updateOne({ _id: new ObjectId(id) }, { $set: updates });
+      await jobs.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updates, $unset: { department: '' } }
+      );
       return res.status(200).json({ ok: true });
     }
 

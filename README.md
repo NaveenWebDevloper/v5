@@ -34,7 +34,7 @@ Optional email delivery for the legacy `/api/enquiry` handler: `SMTP_HOST`, `SMT
 
 ## Pages
 
-`/`, `/ai-services`, `/cybersecurity`, `/it-consulting`, `/staffing`, `/rpo`, `/payroll`, `/about`, `/careers`, `/services/:slug` (generated service pages), `/terms-of-use`, `/privacy-policy`, plus the admin area under `/admin`.
+`/`, `/ai-services`, `/cybersecurity`, `/it-consulting`, `/staffing`, `/rpo`, `/payroll`, `/about`, `/careers`, `/jobs/:slug` (job detail pages), `/services/:slug` (generated service pages), `/terms-of-use`, `/privacy-policy`, plus the admin area under `/admin`.
 
 The admin area is intentionally hidden: double-tap the logo in the header or footer to open `/admin`.
 
@@ -57,6 +57,10 @@ On a fresh database, the six existing services are seeded automatically from `ap
 ### Job seeding
 
 The six roles previously hard-coded on the Careers page are seeded into the `jobs` collection on the first API request from `api/_lib/defaultJobs.js`, which reuses `src/data/careersData.js` as the single source of truth. They are therefore editable, archiveable and deletable from the Jobs tab, and the Careers page reads them from MongoDB. A one-time `jobs_seeded_v1` marker prevents re-seeding after an intentional delete; the built-in list is only used as a fallback if the API request fails.
+
+### Managing jobs
+
+In the **Jobs** tab, create or edit a role with a title, optional apply-link slug, location, employment type, skills, short description and long description. The short description appears on the careers card; the long description appears at `/jobs/:slug`, linked from **View Details** on the card. The admin list also exposes both the apply link (`/careers?apply=<slug>#apply`) and the detail link. Existing legacy jobs are migrated once by the `jobs_description_split_v3` marker, which copies `summary` into both description fields and removes the unused department field.
 
 ## Deployment
 
