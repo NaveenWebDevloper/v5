@@ -3,16 +3,29 @@ import { useNavigate } from 'react-router-dom';
 import { useServices } from '../../context/ServicesContext.jsx';
 import { SERVICE_ICON_OPTIONS } from '../../components/ServiceIcon.jsx';
 import { jobApplyLink, jobDetailPath, slugifyJobKey } from '../../data/jobLinks.js';
+import {
+  DEFAULT_JOB_LOCATIONS,
+  normalizeJobLocations,
+  withCurrentLocation
+} from '../../data/jobLocations.js';
 
 const SERVICE_STATUSES = ['New', 'In Progress', 'Contacted', 'Closed'];
 const JOB_STATUSES = ['New', 'Shortlisted', 'Interviewing', 'Rejected', 'Hired'];
-const LOCATIONS = ['Sterling, VA', 'Hyderabad, India'];
 
-function blankJobForm() {
+let locationItemSeq = 0;
+function makeLocationItems(values) {
+  return (Array.isArray(values) ? values : DEFAULT_JOB_LOCATIONS).map((value) => ({
+    id: `loc-${++locationItemSeq}`,
+    value: String(value || ''),
+    originalValue: String(value || '')
+  }));
+}
+
+function blankJobForm(defaultLocation = DEFAULT_JOB_LOCATIONS[0]) {
   return {
     title: '',
     slug: '',
-    location: 'Sterling, VA',
+    location: defaultLocation,
     type: 'Full-Time',
     shortDescription: '',
     longDescription: '',
@@ -83,6 +96,13 @@ export default function AdminDashboardPage() {
   const [jobMsg, setJobMsg] = useState('');
   const [jobLinkMsg, setJobLinkMsg] = useState('');
 
+  // Location options are managed here and shared with the careers page.
+  const [jobLocations, setJobLocations] = useState([...DEFAULT_JOB_LOCATIONS]);
+  const [locationItems, setLocationItems] = useState(() => makeLocationItems(DEFAULT_JOB_LOCATIONS));
+  const [newLocation, setNewLocation] = useState('');
+  const [locationMsg, setLocationMsg] = useState('');
+  const [locationSaving, setLocationSaving] = useState(false);
+
   // Credentials form state
   const [credForm, setCredForm] = useState({
     newName: '',
@@ -141,6 +161,19 @@ export default function AdminDashboardPage() {
     }
     await loadServiceCatalog();
   }, [loadServiceCatalog]);
+
+  const loadJobLocations = useCallback(async () => {
+    try {
+      const resp = await fetch('/api/job-locations');
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok && Array.isArray(data.locations)) {
+        setJobLocations(data.locations);
+        setLocationItems(makeLocationItems(data.locations));
+      }
+    } catch (err) {
+      console.error('Error loading job locations:', err);
+    }
+  }, []);
 
   const updateServiceField = (field, value) => {
     setServiceForm((prev) => ({ ...prev, [field]: value }));
@@ -301,9 +334,10 @@ export default function AdminDashboardPage() {
         }));
         setLoadingAuth(false);
         loadAllData();
+        loadJobLocations();
       })
       .catch(() => navigate('/admin/login', { replace: true }));
-  }, [navigate, loadAllData]);
+  }, [navigate, loadAllData, loadJobLocations]);
 
   const handleLogout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' });
@@ -353,6 +387,78 @@ export default function AdminDashboardPage() {
     window.setTimeout(() => setJobLinkMsg(''), 2500);
   };
 
+  const updateLocationItem = (id, value) => {
+    setLocationItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, value } : item))
+    );
+    setLocationMsg('');
+  };
+
+  const removeLocationItem = (id) => {
+    setLocationItems((prev) => prev.filter((item) => item.id !== id));
+    setLocationMsg('');
+  };
+
+  const addLocationItem = (e) => {
+    e.preventDefault();
+    const value = newLocation.trim().replace(/\s+/g, ' ');
+    if (!value) return;
+    if (locationItems.some((item) => item.value.trim().toLowerCase() === value.toLowerCase())) {
+      setLocationMsg('That location is already in the list.');
+      return;
+    }
+    setLocationItems((prev) => [
+      ...prev,
+      { id: `loc-${++locationItemSeq}`, value, originalValue: '' }
+    ]);
+    setNewLocation('');
+    setLocationMsg('');
+  };
+
+  const resetLocationItems = () => {
+    setLocationItems(makeLocationItems(DEFAULT_JOB_LOCATIONS));
+    setNewLocation('');
+    setLocationMsg('Defaults loaded. Click Save Changes to apply them.');
+  };
+
+  const saveJobLocations = async (e) => {
+    e.preventDefault();
+    setLocationSaving(true);
+    setLocationMsg('');
+
+    const locations = normalizeJobLocations(locationItems.map((item) => item.value));
+    const renames = {};
+    for (const item of locationItems) {
+      const from = item.originalValue.trim();
+      const to = item.value.trim().replace(/\s+/g, ' ');
+      if (from && to && from !== to) renames[from] = to;
+    }
+
+    try {
+      const resp = await fetch('/api/job-locations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locations, renames })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        setLocationMsg(data.error || 'Unable to save locations.');
+        return;
+      }
+      setJobLocations(data.locations);
+      setLocationItems(makeLocationItems(data.locations));
+      const renamedCount = Object.keys(renames).length;
+      setLocationMsg(
+        `Locations saved.${renamedCount ? ` ${renamedCount} renamed location${renamedCount === 1 ? '' : 's'} updated on existing jobs.` : ''}`
+      );
+      loadAllData();
+    } catch {
+      setLocationMsg('Network error while saving locations.');
+    } finally {
+      setLocationSaving(false);
+    }
+  };
+
   const handleJobSubmit = async (e) => {
     e.preventDefault();
     setJobMsg('');
@@ -372,7 +478,7 @@ export default function AdminDashboardPage() {
 
     setJobMsg(editingJobId ? 'Job updated.' : 'Job posted successfully.');
     setEditingJobId(null);
-    setJobForm(blankJobForm());
+    setJobForm(blankJobForm(jobLocations[0]));
     loadAllData();
   };
 
@@ -1054,7 +1160,62 @@ export default function AdminDashboardPage() {
 
         {/* Tab 3: Post & Manage Jobs */}
         {activeTab === 'jobs' && (
-          <div className="admin-jobs-layout">
+          <>
+            <div className="admin-panel-card admin-locations-card">
+              <h2 className="admin-card-heading">Location Options</h2>
+              <p className="admin-muted admin-locations-intro">
+                These locations are available when posting jobs and on the careers page (filters and application form).
+                Renaming a location also updates existing jobs that use the old name.
+              </p>
+              <form onSubmit={saveJobLocations}>
+                <div className="admin-location-list">
+                  {locationItems.map((item, index) => (
+                    <div className="admin-location-row" key={item.id}>
+                      <span className="admin-location-index">{index + 1}</span>
+                      <input
+                        className="form-input"
+                        aria-label={`Location ${index + 1}`}
+                        placeholder="e.g., Remote - USA"
+                        value={item.value}
+                        onChange={(e) => updateLocationItem(item.id, e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="admin-del-btn"
+                        onClick={() => removeLocationItem(item.id)}
+                        disabled={locationItems.length === 1}
+                        title="Remove location"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="admin-location-add">
+                  <input
+                    className="form-input"
+                    aria-label="New location"
+                    placeholder="Add a new location"
+                    value={newLocation}
+                    onChange={(e) => setNewLocation(e.target.value)}
+                  />
+                  <button type="button" className="btn btn-outline" onClick={addLocationItem}>
+                    Add Location
+                  </button>
+                </div>
+                <div className="form-actions">
+                  <button type="submit" className="btn btn-primary" disabled={locationSaving}>
+                    {locationSaving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                  <button type="button" className="btn btn-outline" onClick={resetLocationItems}>
+                    Reset to defaults
+                  </button>
+                </div>
+                {locationMsg && <p className="admin-muted admin-location-msg"><strong>{locationMsg}</strong></p>}
+              </form>
+            </div>
+
+            <div className="admin-jobs-layout">
             <div className="admin-panel-card">
               <h2 className="admin-card-heading">{editingJobId ? 'Edit Job Posting' : 'Post a New Job'}</h2>
               <form className="enquiry-form" onSubmit={handleJobSubmit}>
@@ -1092,10 +1253,13 @@ export default function AdminDashboardPage() {
                     value={jobForm.location}
                     onChange={(e) => setJobForm((p) => ({ ...p, location: e.target.value }))}
                   >
-                    {LOCATIONS.map((l) => (
+                    {withCurrentLocation(jobLocations, jobForm.location).map((l) => (
                       <option key={l} value={l}>{l}</option>
                     ))}
                   </select>
+                  <p className="form-note">
+                    Manage this list in the Location Options panel below.
+                  </p>
                 </div>
                 <div className="form-row">
                   <div className="form-field">
@@ -1158,7 +1322,7 @@ export default function AdminDashboardPage() {
                       className="btn btn-outline"
                       onClick={() => {
                         setEditingJobId(null);
-                        setJobForm(blankJobForm());
+                        setJobForm(blankJobForm(jobLocations[0]));
                       }}
                     >
                       Cancel
@@ -1209,7 +1373,7 @@ export default function AdminDashboardPage() {
                               setJobForm({
                                 title: job.title || '',
                                 slug: job.slug || '',
-                                location: job.location || LOCATIONS[0],
+                                location: job.location || jobLocations[0] || DEFAULT_JOB_LOCATIONS[0],
                                 type: job.type || 'Full-Time',
                                 shortDescription: job.shortDescription || job.summary || '',
                                 longDescription: job.longDescription || job.shortDescription || job.summary || '',
@@ -1232,7 +1396,8 @@ export default function AdminDashboardPage() {
                 </div>
               )}
             </div>
-          </div>
+            </div>
+          </>
         )}
 
         {/* Tab 4: Account & Credentials */}

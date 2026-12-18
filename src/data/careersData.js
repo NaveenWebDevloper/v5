@@ -1,3 +1,5 @@
+import { USA_OFFICE_ADDRESS } from './companyInfo.js';
+
 export const CAREERS_BENEFITS = [
   [
     '01',
@@ -21,7 +23,7 @@ export const OPEN_ROLES = [
     id: 'ai-engineer',
     slug: 'ai-engineer',
     title: 'AI / Generative AI Engineer',
-    location: 'Sterling, VA',
+    location: USA_OFFICE_ADDRESS,
     type: 'Full-Time',
     shortDescription:
       'Design and deploy enterprise LLM, RAG, and multi-agent automation solutions integrated with client CRM and cloud platforms.',
@@ -33,7 +35,7 @@ export const OPEN_ROLES = [
     id: 'cybersecurity-consultant',
     slug: 'cybersecurity-consultant',
     title: 'Cybersecurity Consultant (VAPT & GRC)',
-    location: 'Sterling, VA',
+    location: USA_OFFICE_ADDRESS,
     type: 'Full-Time / Contract',
     shortDescription:
       'Lead vulnerability assessments, penetration testing, cloud security reviews, and SOC 2 / ISO 27001 readiness engagements.',
@@ -81,7 +83,7 @@ export const OPEN_ROLES = [
     id: 'account-manager',
     slug: 'account-manager',
     title: 'Client Delivery & Account Manager',
-    location: 'Sterling, VA',
+    location: USA_OFFICE_ADDRESS,
     type: 'Full-Time',
     shortDescription:
       'Partner with enterprise hiring leaders and technology executives to scope staffing, RPO, and IT consulting engagements.',

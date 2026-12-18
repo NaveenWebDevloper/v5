@@ -2,10 +2,13 @@ import { ObjectId } from 'mongodb';
 import { getDb } from './_lib/db.js';
 import { DEFAULT_JOBS } from './_lib/defaultJobs.js';
 import { getAdminFromRequest, readJsonBody, requireAdmin } from './_lib/auth.js';
+import { LEGACY_USA_JOB_LOCATION, USA_OFFICE_ADDRESS } from '../src/data/companyInfo.js';
 
 const SEED_MARKER_KEY = 'jobs_seeded_v1';
 const SLUG_BACKFILL_KEY = 'jobs_slug_backfill_v1';
 const DESCRIPTION_MIGRATION_KEY = 'jobs_description_split_v3';
+const LOCATION_MIGRATION_KEY = 'jobs_location_full_address_v1';
+const LOCATIONS_SETTINGS_KEY = 'job_locations';
 
 function slugify(value) {
   return String(value || '')
@@ -99,6 +102,33 @@ async function migrateDescriptions(db, jobs) {
   );
 }
 
+// Upgrade the short USA location used by older job records and by any saved
+// location options to the full office address. Runs once per database.
+async function migrateFullAddressLocations(db, jobs) {
+  const settings = db.collection('settings');
+  const marker = await settings.findOne({ key: LOCATION_MIGRATION_KEY });
+  if (marker) return;
+
+  await jobs.updateMany(
+    { location: LEGACY_USA_JOB_LOCATION },
+    { $set: { location: USA_OFFICE_ADDRESS, updatedAt: new Date() } }
+  );
+
+  const locationSettings = await settings.findOne({ key: LOCATIONS_SETTINGS_KEY });
+  if (locationSettings && Array.isArray(locationSettings.locations)) {
+    const locations = locationSettings.locations.map((loc) =>
+      String(loc).trim() === LEGACY_USA_JOB_LOCATION ? USA_OFFICE_ADDRESS : loc
+    );
+    await settings.updateOne({ key: LOCATIONS_SETTINGS_KEY }, { $set: { locations } });
+  }
+
+  await settings.updateOne(
+    { key: LOCATION_MIGRATION_KEY },
+    { $set: { key: LOCATION_MIGRATION_KEY, value: true, createdAt: new Date() } },
+    { upsert: true }
+  );
+}
+
 async function ensureSeeded(db, jobs) {
   const settings = db.collection('settings');
   const marker = await settings.findOne({ key: SEED_MARKER_KEY });
@@ -137,6 +167,7 @@ export default async function handler(req, res) {
     const jobs = db.collection('jobs');
     await ensureSeeded(db, jobs);
     await migrateDescriptions(db, jobs);
+    await migrateFullAddressLocations(db, jobs);
 
     if (req.method === 'GET') {
       const includeAll = req.query?.all === '1' && Boolean(getAdminFromRequest(req));

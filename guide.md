@@ -220,6 +220,7 @@ Once the domain resolves to Vercel, test in this order:
 | Admin login | `/admin` works; double-tap the logo to reveal the entry point |
 | Admin → Services | Hidden services remain visible with **Show on Website** |
 | Admin → Jobs | Seeded jobs appear and can be edited/archived |
+| Admin → Jobs → Location Options | Adding/renaming/removing a location saves to MongoDB; the careers filters, posting dropdown and application form use the new list |
 | Mobile + reduced motion | Layout and animations behave correctly |
 | Email to `hr@v5tech.ai` | Still arrives (MX untouched) |
 
@@ -274,7 +275,7 @@ Leave the Vercel domain configured; it will simply not receive traffic until you
 
 - **Framework:** React 19 + Vite 6 + React Router 7; GSAP/Lenis for animation.
 - **Build output:** `dist/`. `vercel.json` rewrites all non-API paths to `index.html` so direct links work.
-- **API:** serverless functions in `/api/` using MongoDB collections `services`, `jobs`, `service_requests`, `job_requests`, `admins` and `settings`.
+- **API:** serverless functions in `/api/` using MongoDB collections `services`, `jobs`, `service_requests`, `job_requests`, `admins` and `settings`. Job location options are stored in `settings.job_locations` and served by `/api/job-locations`.
 - **Seeding:** the six services and six careers roles are inserted automatically the first time the API runs against an empty database, then marked so they are never re-seeded after an intentional delete.
 - **Admin entry:** intentionally hidden — double-tap the logo in the header/footer.
 - **SEO:** `public/sitemap.xml` and `public/robots.txt` hard-code `https://www.v5tech.ai/`. Keep `www` canonical or edit those files before deploying.

@@ -1,6 +1,7 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from './_lib/db.js';
 import { readJsonBody, requireAdmin } from './_lib/auth.js';
+import { USA_OFFICE_ADDRESS } from '../src/data/companyInfo.js';
 
 export default async function handler(req, res) {
   try {
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
         email,
         phone,
         role,
-        preferredLocation: preferredLocation || 'Sterling, VA',
+        preferredLocation: preferredLocation || USA_OFFICE_ADDRESS,
         resumeUrl,
         status: 'New',
         notes: '',

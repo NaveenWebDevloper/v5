@@ -48,6 +48,7 @@ Sign in with the seeded admin credentials to:
 - Review and manage **service enquiries** (status, delete, CSV export)
 - Review and manage **job applications** (status, delete, CSV export)
 - Post, edit, close/reopen and delete **job listings** shown on the Careers page
+- Add, rename, remove and reset the **job location options** used by job postings, careers filters and the application form
 - Manage the **service catalogue** that powers the public website
 - Update admin name, login email and password; recover a lost password with the configured recovery key
 
@@ -64,6 +65,8 @@ The six roles previously hard-coded on the Careers page are seeded into the `job
 ### Managing jobs
 
 In the **Jobs** tab, create or edit a role with a title, optional apply-link slug, location, employment type, skills, short description and long description. The short description appears on the careers card; the long description appears at `/jobs/:slug`, linked from **View Details** on the card. The admin list also exposes both the apply link (`/careers?apply=<slug>#apply`) and the detail link. Existing legacy jobs are migrated once by the `jobs_description_split_v3` marker, which copies `summary` into both description fields and removes the unused department field.
+
+The **Location Options** panel at the top of the Jobs tab manages the shared location list stored in MongoDB (`settings.job_locations`, served by `/api/job-locations`). Add, edit or remove locations there and click **Save Changes**; the same list then drives the job posting dropdown, the Careers location filters and the application form's Preferred location field. Renaming a location also updates existing jobs that used the old value. Careers filters additionally include locations from live jobs, so a role never disappears from the filter list. If the API is unavailable, the built-in defaults (`Suite 101, 42618 Trade W Dr, Sterling, VA 20166, USA`, `Hyderabad, India`) are used. Existing jobs that stored the short `Sterling, VA` value are upgraded once by the `jobs_location_full_address_v1` marker.
 
 ## Deployment
 

@@ -3,14 +3,14 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
 import { jobDetailPath, jobMatchesKey } from '../data/jobLinks.js';
 import { USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
-
-const LOCATIONS = ['All', 'Sterling, VA', 'Hyderabad, India'];
+import { DEFAULT_JOB_LOCATIONS, normalizeJobLocations } from '../data/jobLocations.js';
 
 export default function CareersPage() {
   const location = useLocation();
   const params = useParams();
   const [roles, setRoles] = useState(OPEN_ROLES);
   const [rolesLoaded, setRolesLoaded] = useState(false);
+  const [locations, setLocations] = useState([...DEFAULT_JOB_LOCATIONS]);
   const [locationFilter, setLocationFilter] = useState('All');
   const [applyNotice, setApplyNotice] = useState('');
   const handledApplyRef = useRef('');
@@ -35,12 +35,23 @@ export default function CareersPage() {
       .finally(() => setRolesLoaded(true));
   }, []);
 
+  useEffect(() => {
+    fetch('/api/job-locations')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.ok && Array.isArray(data.locations)) {
+          setLocations(normalizeJobLocations(data.locations));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     role: '',
-    preferredLocation: 'Sterling, VA',
+    preferredLocation: DEFAULT_JOB_LOCATIONS[0],
     resumeUrl: ''
   });
   const [errors, setErrors] = useState({});
@@ -52,6 +63,27 @@ export default function CareersPage() {
       (role) => locationFilter === 'All' || role.location === locationFilter
     );
   }, [roles, locationFilter]);
+
+  // Include live job locations so a role never disappears from the filter
+  // list after its location is removed from the managed options.
+  const filterLocations = useMemo(() => {
+    const liveLocations = roles
+      .map((role) => String(role.location || '').trim())
+      .filter(Boolean);
+    return ['All', ...normalizeJobLocations([...locations, ...liveLocations])];
+  }, [locations, roles]);
+
+  useEffect(() => {
+    if (locationFilter !== 'All' && !filterLocations.includes(locationFilter)) {
+      setLocationFilter('All');
+    }
+  }, [filterLocations, locationFilter]);
+
+  useEffect(() => {
+    if (locations.length && !locations.includes(formData.preferredLocation)) {
+      setFormData((prev) => ({ ...prev, preferredLocation: locations[0] }));
+    }
+  }, [locations, formData.preferredLocation]);
 
   const scrollToApply = (behavior = 'smooth') => {
     const applySection = document.getElementById('apply');
@@ -159,7 +191,7 @@ export default function CareersPage() {
         email: '',
         phone: '',
         role: '',
-        preferredLocation: 'Sterling, VA',
+        preferredLocation: locations[0] || DEFAULT_JOB_LOCATIONS[0],
         resumeUrl: ''
       });
       setErrors({});
@@ -241,7 +273,7 @@ export default function CareersPage() {
             <div className="job-filter-group">
               <span className="job-filter-label">Location</span>
               <div className="job-filter-pills">
-                {LOCATIONS.map((loc) => (
+                {filterLocations.map((loc) => (
                   <button
                     key={loc}
                     type="button"
@@ -415,8 +447,9 @@ export default function CareersPage() {
                       value={formData.preferredLocation}
                       onChange={handleChange}
                     >
-                      <option value="Sterling, VA">Sterling, VA (USA)</option>
-                      <option value="Hyderabad, India">Hyderabad, India</option>
+                      {locations.map((loc) => (
+                        <option key={loc} value={loc}>{loc}</option>
+                      ))}
                     </select>
                   </div>
                 </div>

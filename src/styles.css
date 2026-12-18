@@ -3003,6 +3003,65 @@ a.contact-detail-value:hover {
   align-items: start;
 }
 
+.admin-locations-card {
+  margin-bottom: 24px;
+}
+
+.admin-locations-intro {
+  max-width: 780px;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.admin-location-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-location-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-location-index {
+  flex: 0 0 22px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.admin-location-row .form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-location-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-location-add .form-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.admin-location-msg {
+  margin-top: 14px;
+  line-height: 1.6;
+}
+
+.admin-del-btn:disabled,
+.admin-del-btn:disabled:hover {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: transparent;
+}
+
 .admin-empty {
   font-size: 15px;
   color: var(--ink-muted);
