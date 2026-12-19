@@ -5,6 +5,17 @@ import { jobDetailPath, jobMatchesKey } from '../data/jobLinks.js';
 import { USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 import { DEFAULT_JOB_LOCATIONS, normalizeJobLocations } from '../data/jobLocations.js';
 
+const MAX_RESUME_SIZE = 3 * 1024 * 1024;
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+    reader.onerror = () => reject(new Error('Unable to read the selected resume file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function CareersPage() {
   const location = useLocation();
   const params = useParams();
@@ -14,6 +25,7 @@ export default function CareersPage() {
   const [locationFilter, setLocationFilter] = useState('All');
   const [applyNotice, setApplyNotice] = useState('');
   const handledApplyRef = useRef('');
+  const resumeFileInputRef = useRef(null);
 
   const requestedJobKey = useMemo(() => {
     const search = new URLSearchParams(location.search);
@@ -52,7 +64,8 @@ export default function CareersPage() {
     phone: '',
     role: '',
     preferredLocation: DEFAULT_JOB_LOCATIONS[0],
-    resumeUrl: ''
+    linkedinUrl: '',
+    resumeFile: null
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -138,6 +151,14 @@ export default function CareersPage() {
     }
   };
 
+  const handleResumeFileChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setFormData((prev) => ({ ...prev, resumeFile: file }));
+    if (errors.resumeFile) {
+      setErrors((prev) => ({ ...prev, resumeFile: '' }));
+    }
+  };
+
   const validate = () => {
     const nextErrors = {};
     if (!formData.fullName.trim()) {
@@ -155,6 +176,16 @@ export default function CareersPage() {
     if (!formData.role.trim()) {
       nextErrors.role = 'Please select a role or General Application.';
     }
+    if (formData.resumeFile) {
+      const extension = formData.resumeFile.name.split('.').pop()?.toLowerCase();
+      if (!['pdf', 'doc', 'docx'].includes(extension)) {
+        nextErrors.resumeFile = 'Please upload a PDF, DOC, or DOCX file.';
+      } else if (formData.resumeFile.size > MAX_RESUME_SIZE) {
+        nextErrors.resumeFile = 'Resume files must be 3 MB or smaller.';
+      } else if (formData.resumeFile.size === 0) {
+        nextErrors.resumeFile = 'The selected resume file is empty.';
+      }
+    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -166,6 +197,13 @@ export default function CareersPage() {
 
     setSubmitting(true);
     try {
+      const resumeFile = formData.resumeFile
+        ? {
+            fileName: formData.resumeFile.name,
+            contentType: formData.resumeFile.type,
+            data: await fileToBase64(formData.resumeFile)
+          }
+        : null;
       const resp = await fetch('/api/job-requests', {
         method: 'POST',
         headers: {
@@ -177,12 +215,13 @@ export default function CareersPage() {
           phone: formData.phone,
           role: formData.role,
           preferredLocation: formData.preferredLocation,
-          resumeUrl: formData.resumeUrl
+          linkedinUrl: formData.linkedinUrl,
+          resumeFile
         })
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) {
-        setErrors({ role: data.error || 'Unable to submit your application right now.' });
+        setErrors({ form: data.error || 'Unable to submit your application right now.' });
         return;
       }
       setSubmitted(true);
@@ -192,12 +231,14 @@ export default function CareersPage() {
         phone: '',
         role: '',
         preferredLocation: locations[0] || DEFAULT_JOB_LOCATIONS[0],
-        resumeUrl: ''
+        linkedinUrl: '',
+        resumeFile: null
       });
+      if (resumeFileInputRef.current) resumeFileInputRef.current.value = '';
       setErrors({});
-    } catch {
+    } catch (error) {
       setErrors({
-        role: 'Network error while submitting. Please try again or email hr@v5tech.ai.'
+        form: error.message || 'Network error while submitting. Please try again or email hr@v5tech.ai.'
       });
     } finally {
       setSubmitting(false);
@@ -482,19 +523,37 @@ export default function CareersPage() {
                   <p className="field-error" role="status" aria-live="polite">{errors.role || ''}</p>
                 </div>
                 <div className="form-field">
-                  <label className="form-label" htmlFor="c-resumeUrl">LinkedIn / Resume link</label>
+                  <label className="form-label" htmlFor="c-linkedinUrl">LinkedIn profile URL</label>
                   <input
                     className="form-input"
                     type="url"
-                    id="c-resumeUrl"
-                    name="resumeUrl"
-                    placeholder="https://linkedin.com/in/... or Drive link"
-                    value={formData.resumeUrl}
+                    id="c-linkedinUrl"
+                    name="linkedinUrl"
+                    placeholder="https://linkedin.com/in/..."
+                    value={formData.linkedinUrl}
                     onChange={handleChange}
                   />
                 </div>
               </div>
 
+              <div className="form-row">
+                <div className="form-field">
+                  <label className="form-label" htmlFor="c-resumeFile">Resume file</label>
+                  <input
+                    className={`form-input${errors.resumeFile ? ' has-error' : ''}`}
+                    type="file"
+                    id="c-resumeFile"
+                    name="resumeFile"
+                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    ref={resumeFileInputRef}
+                    onChange={handleResumeFileChange}
+                  />
+                  <p className="form-note">Optional. PDF, DOC, or DOCX; maximum 3 MB.</p>
+                  <p className="field-error" role="status" aria-live="polite">{errors.resumeFile || ''}</p>
+                </div>
+              </div>
+
+              <p className="field-error" role="status" aria-live="polite">{errors.form || ''}</p>
               <p className="form-note">
                 <span className="req">*</span> Required fields. By applying, you agree to our{' '}
                 <Link className="inline-wa-link" to="/privacy-policy">Privacy Policy</Link>.

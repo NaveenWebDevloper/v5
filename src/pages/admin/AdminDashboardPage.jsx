@@ -66,7 +66,7 @@ function downloadCsv(filename, rows, headers) {
   const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [
     headers.map((h) => escape(h.label)).join(','),
-    ...rows.map((r) => headers.map((h) => escape(r[h.key])).join(','))
+    ...rows.map((r) => headers.map((h) => escape(h.value ? h.value(r) : r[h.key])).join(','))
   ];
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -794,7 +794,8 @@ export default function AdminDashboardPage() {
                     { key: 'phone', label: 'Phone' },
                     { key: 'role', label: 'Role' },
                     { key: 'preferredLocation', label: 'Location' },
-                    { key: 'resumeUrl', label: 'Resume / LinkedIn' },
+                    { value: (item) => item.linkedinUrl || item.resumeUrl || '', label: 'LinkedIn URL' },
+                    { value: (item) => item.resumeFile?.fileName || '', label: 'Resume file' },
                     { key: 'status', label: 'Status' },
                     { key: 'createdAt', label: 'Date' }
                   ])
@@ -818,16 +819,34 @@ export default function AdminDashboardPage() {
                           <span className="job-dept-badge">{item.role}</span>
                           <span className="admin-muted">{item.preferredLocation}</span>
                           <span className="admin-muted">{formatDate(item.createdAt)}</span>
+                          {item.emailNotificationStatus === 'failed' && (
+                            <span className="admin-muted">Admin email notification failed</span>
+                          )}
+                          {item.emailNotificationStatus === 'not_configured' && (
+                            <span className="admin-muted">SMTP email is not configured</span>
+                          )}
                         </div>
-                        {item.resumeUrl && (
+                        {(item.resumeUrl || item.linkedinUrl) && (
                           <div style={{ marginTop: '8px' }}>
                             <a
                               className="inline-wa-link"
-                              href={item.resumeUrl.startsWith('http') ? item.resumeUrl : `https://${item.resumeUrl}`}
+                              href={(item.linkedinUrl || item.resumeUrl).startsWith('http')
+                                ? (item.linkedinUrl || item.resumeUrl)
+                                : `https://${item.linkedinUrl || item.resumeUrl}`}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              View Resume / LinkedIn Profile
+                              {item.linkedinUrl ? 'View LinkedIn Profile' : 'View Resume / LinkedIn Link'}
+                            </a>
+                          </div>
+                        )}
+                        {item.resumeFile?.id && (
+                          <div style={{ marginTop: '8px' }}>
+                            <a
+                              className="inline-wa-link"
+                              href={`/api/job-resume?id=${encodeURIComponent(item.id)}`}
+                            >
+                              Download Resume: {item.resumeFile.fileName}
                             </a>
                           </div>
                         )}

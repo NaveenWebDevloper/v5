@@ -31,9 +31,9 @@ Copy `.env.example` to `.env` and fill in:
 | `ADMIN_DEFAULT_EMAIL` / `ADMIN_DEFAULT_PASSWORD` | One-time seed for the first admin account |
 | `VITE_WEB3FORMS_ACCESS_KEY` | Public Web3Forms form access key used to email enquiry notifications from the browser |
 
-Optional email delivery for the legacy `/api/enquiry` handler: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL`, `ENQUIRY_WEBHOOK_URL`.
+SMTP email delivery uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`. Job-application email settings are `JOB_APPLICATION_TO_EMAIL` (optional; falls back to `ENQUIRY_TO_EMAIL`, then the admin account email) and `JOB_APPLICATION_FROM_EMAIL` (optional; falls back to `ENQUIRY_FROM_EMAIL`). The legacy `/api/enquiry` handler also supports `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL`, and `ENQUIRY_WEBHOOK_URL`.
 
-The live enquiry form saves every enquiry to MongoDB and then sends an admin notification through Web3Forms directly from the browser. Web3Forms recommends browser-side submissions; server-side submissions require a paid plan with a whitelisted server IP. The recipient inbox is configured in the Web3Forms dashboard.
+The live enquiry form saves every enquiry to MongoDB and then sends an admin notification through Web3Forms directly from the browser. Web3Forms recommends browser-side submissions; server-side submissions require a paid plan with a whitelisted server IP. The recipient inbox is configured in the Web3Forms dashboard. New job applications are saved to MongoDB and emailed to the configured admin recipient through SMTP when the SMTP settings are present.
 
 ## Pages
 
@@ -46,11 +46,13 @@ The admin area is intentionally hidden: double-tap the logo in the header or foo
 Sign in with the seeded admin credentials to:
 
 - Review and manage **service enquiries** (status, delete, CSV export)
-- Review and manage **job applications** (status, delete, CSV export)
+- Review and manage **job applications** (status, delete, CSV export), including private resume downloads and LinkedIn profile URLs
 - Post, edit, close/reopen and delete **job listings** shown on the Careers page
 - Add, rename, remove and reset the **job location options** used by job postings, careers filters and the application form
 - Manage the **service catalogue** that powers the public website
 - Update admin name, login email and password; recover a lost password with the configured recovery key
+
+The Careers application form accepts an optional LinkedIn profile URL and an optional PDF, DOC, or DOCX resume (maximum 3 MB). Resume contents are stored privately in MongoDB GridFS and are downloadable only from the authenticated admin panel. Configure the SMTP variables above to email each new application and attach its resume to the notification.
 
 ### Managing services
 
