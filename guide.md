@@ -280,7 +280,7 @@ Leave the Vercel domain configured; it will simply not receive traffic until you
 - **Admin entry:** intentionally hidden — double-tap the logo in the header/footer.
 - **SEO:** `public/sitemap.xml` and `public/robots.txt` hard-code `https://www.v5tech.ai/`. Keep `www` canonical or edit those files before deploying.
 - **Enquiry notifications:** the live form saves to MongoDB and submits to Web3Forms from the browser. Server-side Web3Forms calls are not used because Web3Forms requires a paid plan and a whitelisted server IP for those; Vercel serverless IPs are not stable.
-- **Legacy endpoint:** `api/enquiry.js` can email via SMTP/webhook but is not used by the current form. No SMTP configuration is required for the website to work.
+- **Job application notifications:** SMTP is optional; job applications are saved to MongoDB even when email delivery is not configured.
 
 ---
 
