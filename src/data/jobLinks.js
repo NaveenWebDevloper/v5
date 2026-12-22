@@ -15,6 +15,15 @@ export function jobDetailPath(job) {
   return key ? `/jobs/${encodeURIComponent(key)}` : '/careers';
 }
 
+export function jobDetailUrl(job, origin) {
+  const key = jobKey(job);
+  if (!key) return '';
+  const base =
+    origin ||
+    (typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai');
+  return `${base}/jobs/${encodeURIComponent(key)}`;
+}
+
 export function jobApplyLink(job, origin) {
   const key = jobKey(job);
   if (!key) return '';

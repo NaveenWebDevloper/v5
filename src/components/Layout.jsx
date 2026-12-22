@@ -56,6 +56,23 @@ export default function Layout({ children }) {
     };
   }, []);
 
+  // Allow child pages (e.g. CareersPage) to trigger Lenis-aware smooth scrolling
+  useEffect(() => {
+    const onScrollTo = (e) => {
+      const { id, selector, offset = -80, immediate = false } = e.detail || {};
+      const target = id ? document.getElementById(id) : selector ? document.querySelector(selector) : null;
+      if (!target) return;
+      if (lenisRef.current) {
+        lenisRef.current.resize();
+        lenisRef.current.scrollTo(target, { offset, immediate });
+      } else {
+        target.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth', block: 'start' });
+      }
+    };
+    window.addEventListener('v5:scroll-to', onScrollTo);
+    return () => window.removeEventListener('v5:scroll-to', onScrollTo);
+  }, []);
+
   // GSAP micro-animations & scroll-triggered staggers per route
   useEffect(() => {
     const prefersReduced =
@@ -192,17 +209,30 @@ export default function Layout({ children }) {
     setOpenDropdown(null);
 
     if (location.hash) {
-      const target = document.querySelector(location.hash);
-      if (target) {
-        window.setTimeout(() => {
-          if (lenisRef.current) {
-            lenisRef.current.scrollTo(target, { offset: -80 });
-          } else {
-            target.scrollIntoView({ behavior: 'smooth' });
-          }
-        }, 60);
-        return;
-      }
+      let timerId = null;
+      let rafId = null;
+      const scrollToHash = () => {
+        const target = document.querySelector(location.hash);
+        if (!target) return false;
+        if (lenisRef.current) {
+          lenisRef.current.resize();
+          lenisRef.current.scrollTo(target, { offset: -80 });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return true;
+      };
+
+      rafId = window.requestAnimationFrame(() => {
+        timerId = window.setTimeout(() => {
+          scrollToHash();
+        }, 80);
+      });
+
+      return () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        if (timerId) window.clearTimeout(timerId);
+      };
     }
 
     if (lenisRef.current) {

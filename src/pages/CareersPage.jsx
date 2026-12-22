@@ -100,9 +100,12 @@ export default function CareersPage() {
 
   const scrollToApply = (behavior = 'smooth') => {
     const applySection = document.getElementById('apply');
-    if (applySection) {
-      applySection.scrollIntoView({ behavior, block: 'start' });
-    }
+    if (!applySection) return;
+    window.dispatchEvent(
+      new CustomEvent('v5:scroll-to', {
+        detail: { id: 'apply', offset: -80, immediate: behavior === 'auto' }
+      })
+    );
   };
 
   const handleApplyClick = (roleTitle) => {
@@ -128,8 +131,14 @@ export default function CareersPage() {
     }
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(() => scrollToApply(prefersReduced ? 'auto' : 'smooth'), 80);
-    return () => window.clearTimeout(timer);
+    let timer = null;
+    const rafId = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => scrollToApply(prefersReduced ? 'auto' : 'smooth'), 140);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timer) window.clearTimeout(timer);
+    };
   }, [requestedJobKey, roles, rolesLoaded]);
 
   useEffect(() => {

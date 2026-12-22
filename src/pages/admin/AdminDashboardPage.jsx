@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useServices } from '../../context/ServicesContext.jsx';
 import { SERVICE_ICON_OPTIONS } from '../../components/ServiceIcon.jsx';
-import { jobApplyLink, jobDetailPath, slugifyJobKey } from '../../data/jobLinks.js';
+import { jobDetailPath, jobDetailUrl, slugifyJobKey } from '../../data/jobLinks.js';
 import {
   DEFAULT_JOB_LOCATIONS,
   normalizeJobLocations,
@@ -374,14 +374,14 @@ export default function AdminDashboardPage() {
     setJobRequests((prev) => prev.filter((r) => r.id !== id));
   };
 
-  const copyJobApplyLink = async (job) => {
-    const link = jobApplyLink(job);
+  const copyJobLink = async (job) => {
+    const link = jobDetailUrl(job);
     if (!link) return;
     try {
       await navigator.clipboard.writeText(link);
-      setJobLinkMsg(`Copied apply link for ${job.title}.`);
+      setJobLinkMsg(`Copied job link for ${job.title}.`);
     } catch {
-      window.prompt('Copy this job apply link:', link);
+      window.prompt('Copy this job link:', link);
       setJobLinkMsg(`Copy the link shown for ${job.title}.`);
     }
     window.setTimeout(() => setJobLinkMsg(''), 2500);
@@ -1368,14 +1368,12 @@ export default function AdminDashboardPage() {
                             <span className={`admin-service-badge${job.isActive === false ? ' is-inactive' : ''}`}>{job.isActive === false ? 'Closed' : 'Active'}</span>
                           </div>
                           <p className="admin-muted" style={{ marginTop: '8px', wordBreak: 'break-all' }}>
-                            Apply link: {jobApplyLink(job)}
-                            <br />
-                            Details link: {typeof window !== 'undefined' ? window.location.origin : 'https://www.v5tech.ai'}{jobDetailPath(job)}
+                            Job link: {jobDetailUrl(job)}
                           </p>
                         </div>
                         <div className="admin-item-controls">
-                          <button type="button" className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} onClick={() => copyJobApplyLink(job)}>
-                            Copy Apply Link
+                          <button type="button" className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} onClick={() => copyJobLink(job)}>
+                            Copy Job Link
                           </button>
                           <a className="btn btn-outline" style={{ padding: '7px 12px', fontSize: '13px' }} href={jobDetailPath(job)} target="_blank" rel="noreferrer">
                             View Details
