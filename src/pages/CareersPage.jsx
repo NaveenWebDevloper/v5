@@ -176,7 +176,9 @@ export default function CareersPage() {
     if (!formData.role.trim()) {
       nextErrors.role = 'Please select a role or General Application.';
     }
-    if (formData.resumeFile) {
+    if (!formData.resumeFile) {
+      nextErrors.resumeFile = 'Please upload your resume.';
+    } else {
       const extension = formData.resumeFile.name.split('.').pop()?.toLowerCase();
       if (!['pdf', 'doc', 'docx'].includes(extension)) {
         nextErrors.resumeFile = 'Please upload a PDF, DOC, or DOCX file.';
@@ -544,11 +546,12 @@ export default function CareersPage() {
                     type="file"
                     id="c-resumeFile"
                     name="resumeFile"
+                    required
                     accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     ref={resumeFileInputRef}
                     onChange={handleResumeFileChange}
                   />
-                  <p className="form-note">Optional. PDF, DOC, or DOCX; maximum 3 MB.</p>
+                  <p className="form-note">Required. PDF, DOC, or DOCX; maximum 3 MB.</p>
                   <p className="field-error" role="status" aria-live="polite">{errors.resumeFile || ''}</p>
                 </div>
               </div>

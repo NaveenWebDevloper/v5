@@ -175,6 +175,9 @@ export default async function handler(req, res) {
       } catch (error) {
         return res.status(400).json({ ok: false, error: error.message });
       }
+      if (!resumeFile) {
+        return res.status(400).json({ ok: false, error: 'Please upload your resume.' });
+      }
 
       const requestId = new ObjectId();
       let gridFileId = null;

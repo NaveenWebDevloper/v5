@@ -52,7 +52,7 @@ Sign in with the seeded admin credentials to:
 - Manage the **service catalogue** that powers the public website
 - Update admin name, login email and password; recover a lost password with the configured recovery key
 
-The Careers application form accepts an optional LinkedIn profile URL and an optional PDF, DOC, or DOCX resume (maximum 3 MB). Resume contents are stored privately in MongoDB GridFS and are downloadable only from the authenticated admin panel. Configure the SMTP variables above to email each new application and attach its resume to the notification.
+The Careers application form accepts an optional LinkedIn profile URL and requires a PDF, DOC, or DOCX resume (maximum 3 MB). Resume contents are stored privately in MongoDB GridFS and are downloadable only from the authenticated admin panel. Configure the SMTP variables above to email each new application and attach its resume to the notification.
 
 ### Managing services
 
