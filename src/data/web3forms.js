@@ -5,7 +5,7 @@ export function getWeb3FormsAccessKey() {
   return String(import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '').trim();
 }
 
-export async function submitWeb3FormsEnquiry(enquiry) {
+async function postToWeb3Forms(payload) {
   const accessKey = getWeb3FormsAccessKey();
   if (!accessKey) {
     return { ok: false, skipped: true, error: 'Web3Forms access key is not configured.' };
@@ -24,14 +24,7 @@ export async function submitWeb3FormsEnquiry(enquiry) {
       body: JSON.stringify({
         access_key: accessKey,
         from_name: 'V5 Tech Innovations Website',
-        subject: `New website enquiry - ${enquiry.service} - ${enquiry.fullName}`,
-        replyto: enquiry.email,
-        name: enquiry.fullName,
-        email: enquiry.email,
-        phone: enquiry.phone,
-        service: enquiry.service,
-        message: enquiry.message,
-        botcheck: enquiry.botcheck || '',
+        ...payload,
         submitted_at: new Date().toISOString()
       }),
       signal: controller.signal
@@ -63,4 +56,31 @@ export async function submitWeb3FormsEnquiry(enquiry) {
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+export function submitWeb3FormsEnquiry(enquiry) {
+  return postToWeb3Forms({
+    subject: `New website enquiry - ${enquiry.service} - ${enquiry.fullName}`,
+    replyto: enquiry.email,
+    name: enquiry.fullName,
+    email: enquiry.email,
+    phone: enquiry.phone,
+    service: enquiry.service,
+    message: enquiry.message,
+    botcheck: enquiry.botcheck || ''
+  });
+}
+
+export function submitWeb3FormsJobApplication(application) {
+  return postToWeb3Forms({
+    subject: `New job application - ${application.role} - ${application.fullName}`,
+    replyto: application.email,
+    name: application.fullName,
+    email: application.email,
+    phone: application.phone,
+    role: application.role,
+    preferred_location: application.preferredLocation,
+    linkedin_url: application.linkedinUrl || 'Not provided',
+    resume_file: application.resumeFileName || 'Not attached'
+  });
 }

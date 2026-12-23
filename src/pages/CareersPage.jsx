@@ -4,6 +4,7 @@ import { CAREERS_BENEFITS, OPEN_ROLES } from '../data/careersData.js';
 import { jobDetailPath, jobMatchesKey } from '../data/jobLinks.js';
 import { USA_OFFICE_ADDRESS } from '../data/companyInfo.js';
 import { DEFAULT_JOB_LOCATIONS, normalizeJobLocations } from '../data/jobLocations.js';
+import { submitWeb3FormsJobApplication } from '../data/web3forms.js';
 
 const MAX_RESUME_SIZE = 3 * 1024 * 1024;
 
@@ -233,6 +234,15 @@ export default function CareersPage() {
       if (!resp.ok || !data.ok) {
         setErrors({ form: data.error || 'Unable to submit your application right now.' });
         return;
+      }
+      if (data.emailNotificationStatus !== 'sent') {
+        const emailResult = await submitWeb3FormsJobApplication({
+          ...formData,
+          resumeFileName: formData.resumeFile?.name || ''
+        });
+        if (!emailResult.ok) {
+          console.error('Web3Forms job application notification failed:', emailResult.error);
+        }
       }
       setSubmitted(true);
       setFormData({

@@ -89,16 +89,18 @@ export default function EnquiryForm() {
         return;
       }
 
-      // MongoDB is the source of truth. Web3Forms is the admin notification
-      // layer; a delivery failure must not make the visitor resend the lead.
-      const emailResult = await submitWeb3FormsEnquiry(formData);
-      if (!emailResult.ok) {
-        console.error('Web3Forms notification failed:', emailResult.error);
-        setEmailNotice(
-          emailResult.skipped
-            ? 'Your enquiry was saved, but email notifications are not configured yet.'
-            : 'Your enquiry was saved, but the email notification could not be sent.'
-        );
+      // MongoDB is the source of truth. If server-side SMTP did not send the
+      // email, fall back to Web3Forms so the admin still gets notified.
+      if (data.emailNotificationStatus !== 'sent') {
+        const emailResult = await submitWeb3FormsEnquiry(formData);
+        if (!emailResult.ok) {
+          console.error('Web3Forms notification failed:', emailResult.error);
+          setEmailNotice(
+            emailResult.skipped
+              ? 'Your enquiry was saved, but email notifications are not configured yet.'
+              : 'Your enquiry was saved, but the email notification could not be sent.'
+          );
+        }
       }
 
       setSubmitted(true);

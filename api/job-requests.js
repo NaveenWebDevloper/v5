@@ -1,7 +1,7 @@
 import { GridFSBucket, ObjectId } from 'mongodb';
-import nodemailer from 'nodemailer';
 import { getDb } from './_lib/db.js';
 import { readJsonBody, requireAdmin } from './_lib/auth.js';
+import { getMailTransporter, resolveRecipientEmail } from './_lib/mailer.js';
 import { USA_OFFICE_ADDRESS } from '../src/data/companyInfo.js';
 
 const MAX_RESUME_SIZE = 3 * 1024 * 1024;
@@ -71,20 +71,6 @@ function validLinkedInUrl(value) {
   }
 }
 
-function getTransporter() {
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
-  const port = Number(process.env.SMTP_PORT || 465);
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS
-    }
-  });
-}
-
 function saveToGridFS(bucket, file, requestId) {
   return new Promise((resolve, reject) => {
     const upload = bucket.openUploadStream(file.fileName, {
@@ -101,18 +87,16 @@ function saveToGridFS(bucket, file, requestId) {
 }
 
 async function notifyAdmin(db, application, file, requestId) {
-  const transporter = getTransporter();
+  const transporter = getMailTransporter();
   if (!transporter) {
     console.warn('Job application saved, but SMTP is not configured; admin notification was not sent.');
     return 'not_configured';
   }
 
-  const admin = await db.collection('admins').findOne({}, { projection: { email: 1 } });
-  const toEmail = process.env.JOB_APPLICATION_TO_EMAIL ||
-    process.env.ENQUIRY_TO_EMAIL ||
-    admin?.email ||
-    process.env.ADMIN_DEFAULT_EMAIL ||
-    'hr@v5tech.ai';
+  const toEmail = await resolveRecipientEmail(db, [
+    'JOB_APPLICATION_TO_EMAIL',
+    'ENQUIRY_TO_EMAIL'
+  ]);
   const text = [
     'New job application from the V5 Tech Innovations website',
     '-------------------------------------------------------',
@@ -222,6 +206,7 @@ export default async function handler(req, res) {
         return res.status(201).json({
           ok: true,
           id: requestId.toString(),
+          emailNotificationStatus,
           message: 'Thank you for applying to V5 Tech Innovations. Our HR team will review your application.'
         });
       } catch (error) {

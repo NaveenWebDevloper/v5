@@ -1,6 +1,42 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from './_lib/db.js';
 import { readJsonBody, requireAdmin } from './_lib/auth.js';
+import { getMailTransporter, resolveRecipientEmail } from './_lib/mailer.js';
+
+async function notifyEnquiryAdmin(db, doc, requestId) {
+  const transporter = getMailTransporter();
+  if (!transporter) {
+    console.warn('Service enquiry saved, but SMTP is not configured; admin notification was not sent.');
+    return 'not_configured';
+  }
+
+  const toEmail = await resolveRecipientEmail(db, [
+    'ENQUIRY_TO_EMAIL',
+    'JOB_APPLICATION_TO_EMAIL'
+  ]);
+  const text = [
+    'New website enquiry from V5 Tech Innovations',
+    '-------------------------------------------------------',
+    `Name: ${doc.name}`,
+    `Email: ${doc.email}`,
+    `Phone: ${doc.phone}`,
+    `Service: ${doc.service}`,
+    `Message:\n${doc.message}`,
+    `Enquiry ID: ${requestId.toString()}`
+  ].join('\n');
+
+  await transporter.sendMail({
+    from:
+      process.env.ENQUIRY_FROM_EMAIL ||
+      process.env.JOB_APPLICATION_FROM_EMAIL ||
+      `"V5 Tech Website" <${process.env.SMTP_USER}>`,
+    to: toEmail,
+    replyTo: doc.email,
+    subject: `New Website Enquiry - ${doc.service} - ${doc.name}`,
+    text
+  });
+  return 'sent';
+}
 
 export default async function handler(req, res) {
   try {
@@ -30,12 +66,28 @@ export default async function handler(req, res) {
         message,
         status: 'New',
         notes: '',
+        emailNotificationStatus: 'pending',
         createdAt: new Date()
       };
       const result = await collection.insertOne(doc);
+
+      let emailNotificationStatus = 'not_configured';
+      try {
+        emailNotificationStatus = await notifyEnquiryAdmin(db, doc, result.insertedId);
+      } catch (mailError) {
+        emailNotificationStatus = 'failed';
+        console.error('Service enquiry email notification failed:', mailError);
+      }
+      await collection
+        .updateOne({ _id: result.insertedId }, { $set: { emailNotificationStatus } })
+        .catch((updateError) =>
+          console.error('Unable to save service enquiry email status:', updateError)
+        );
+
       return res.status(201).json({
         ok: true,
         id: result.insertedId.toString(),
+        emailNotificationStatus,
         message: 'Thank you for contacting V5 Tech Innovations. Our team will respond within one business day.'
       });
     }
