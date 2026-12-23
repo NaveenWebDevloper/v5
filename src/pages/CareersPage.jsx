@@ -133,7 +133,7 @@ export default function CareersPage() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timer = null;
     const rafId = window.requestAnimationFrame(() => {
-      timer = window.setTimeout(() => scrollToApply(prefersReduced ? 'auto' : 'smooth'), 140);
+      timer = window.setTimeout(() => scrollToApply(prefersReduced ? 'auto' : 'smooth'), 60);
     });
     return () => {
       window.cancelAnimationFrame(rafId);

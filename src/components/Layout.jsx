@@ -208,6 +208,13 @@ export default function Layout({ children }) {
     setNavOpen(false);
     setOpenDropdown(null);
 
+    if (
+      location.pathname.startsWith('/careers') &&
+      new URLSearchParams(location.search).has('apply')
+    ) {
+      return;
+    }
+
     if (location.hash) {
       let timerId = null;
       let rafId = null;
