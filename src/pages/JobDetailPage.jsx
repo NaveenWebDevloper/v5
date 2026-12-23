@@ -105,7 +105,7 @@ export default function JobDetailPage() {
     );
   }
 
-  const applyPath = `/careers?apply=${encodeURIComponent(jobKey(job))}#apply`;
+  const applyPath = `/careers?apply=${encodeURIComponent(jobKey(job))}`;
   const skills = Array.isArray(job.skills) ? job.skills : [];
   const description = job.longDescription || job.shortDescription || job.summary || '';
 

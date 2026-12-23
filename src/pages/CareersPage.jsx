@@ -130,10 +130,9 @@ export default function CareersPage() {
       setFormData((prev) => (prev.role ? prev : { ...prev, role: 'General Application' }));
     }
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timer = null;
     const rafId = window.requestAnimationFrame(() => {
-      timer = window.setTimeout(() => scrollToApply(prefersReduced ? 'auto' : 'smooth'), 60);
+      timer = window.setTimeout(() => scrollToApply('auto'), 60);
     });
     return () => {
       window.cancelAnimationFrame(rafId);
